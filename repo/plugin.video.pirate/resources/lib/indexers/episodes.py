@@ -58,10 +58,14 @@ def build_episode_list(params):
 				if is_external:
 					cm.extend([['refresh', ('[B]Refresh Widgets[/B]', 'RunPlugin(%s)' % build_url({'mode': 'refresh_widgets'}))],
 							['reload', ('[B]Reload Widgets[/B]', 'RunPlugin(%s)' % build_url({'mode': 'kodi_refresh'}))]])
-				if custom_cm_menu:
-					try: cm = sorted([i for i in cm if i[0] in cm_sort_order], key=lambda k: cm_sort_order[k[0]])
-					except: pass
-				cm = [i[1] for i in cm]
+				if kodi_utils.current_skin() == 'skin.pirate':
+					cm = kodi_utils.pirate_media_menu('episode', tmdb_id, title, not unaired and not season_special and not playcount and season != 0,
+							progress and not unaired and not season_special, tvdb_id=tvdb_id, season=season, episode=episode, playcount=playcount)
+				else:
+					if custom_cm_menu:
+						try: cm = sorted([i for i in cm if i[0] in cm_sort_order], key=lambda k: cm_sort_order[k[0]])
+						except: pass
+					cm = [i[1] for i in cm]
 				info_tag = listitem.getVideoInfoTag(True)
 				info_tag.setMediaType('episode'), info_tag.setTitle(display), info_tag.setOriginalTitle(orig_title), info_tag.setTvShowTitle(title), info_tag.setGenres(genre)
 				info_tag.setPlaycount(playcount), info_tag.setSeason(season), info_tag.setEpisode(episode), info_tag.setPlot(plot)
@@ -264,10 +268,15 @@ def build_single_episode(list_type, params={}):
 			if is_external:
 				cm.extend([['refresh', ('[B]Refresh Widgets[/B]', 'RunPlugin(%s)' % build_url({'mode': 'refresh_widgets'}))],
 						['reload', ('[B]Reload Widgets[/B]', 'RunPlugin(%s)' % build_url({'mode': 'kodi_refresh'}))]])
-			if custom_cm_menu:
-				try: cm = sorted([i for i in cm if i[0] in cm_sort_order], key=lambda k: cm_sort_order[k[0]])
-				except: pass
-			cm = [i[1] for i in cm]
+			if kodi_utils.current_skin() == 'skin.pirate':
+				cm = kodi_utils.pirate_media_menu('episode', tmdb_id, title, not unaired and not playcount and season != 0,
+						progress and not unaired, tvdb_id=tvdb_id, season=season, episode=episode, playcount=playcount,
+						can_unfollow='true' if list_type_starts_with('next_') else 'false')
+			else:
+				if custom_cm_menu:
+					try: cm = sorted([i for i in cm if i[0] in cm_sort_order], key=lambda k: cm_sort_order[k[0]])
+					except: pass
+				cm = [i[1] for i in cm]
 			info_tag = listitem.getVideoInfoTag(True)
 			info_tag.setMediaType('episode'), info_tag.setOriginalTitle(orig_title), info_tag.setTvShowTitle(title), info_tag.setTitle(display), info_tag.setGenres(genre)
 			info_tag.setPlaycount(playcount), info_tag.setSeason(season), info_tag.setEpisode(episode), info_tag.setPlot(plot), info_tag.setFirstAired(premiered)
@@ -296,7 +305,7 @@ def build_single_episode(list_type, params={}):
 	handle, is_external = int(sys.argv[1]), kodi_utils.external()
 	is_anime_list = 'is_anime_list' in params
 	if not is_anime_list and settings.include_anime_tvshow(): is_anime_list = None
-	item_list, airing_today, unwatched, return_results = [], [], [], False
+	item_list, airing_today, return_results = [], [], False
 	resinsert = ''
 	item_list_append = item_list.append
 	window_command = 'ActivateWindow(Videos,%s,return)' if is_external or kodi_utils.home() else 'Container.Update(%s)'
@@ -314,30 +323,18 @@ def build_single_episode(list_type, params={}):
 	play_mode = 'playback.%s' % playback_key
 	watched_db = ws.get_database(watched_indicators)
 	if list_type == 'episode.next':
-		include_unwatched, include_unaired, nextep_content = settings.nextep_include_unwatched(), settings.nextep_include_unaired(), settings.nextep_method()
+		from modules.new_episode_follows import favorite_shows, muted_shows, episode_candidates
+		include_unaired, nextep_content = settings.nextep_include_unaired(), settings.nextep_method()
 		sort_key, sort_direction = settings.nextep_sort_key(), settings.nextep_sort_direction()
 		include_airdate = settings.nextep_include_airdate()
-		data = ws.get_next_episodes(nextep_content)
-		if settings.nextep_limit_history(): data = data[:settings.nextep_limit()]
-		hidden_list = ws.get_hidden_progress_items(watched_indicators)
-		if hidden_list: data = [i for i in data if not i['media_ids']['tmdb'] in hidden_list]
+		try: shows = favorite_shows()
+		except Exception:
+			kodi_utils.logger('New Episodes', 'TV favorites could not be loaded')
+			kodi_utils.end_directory(handle, succeeded=False, cacheToDisc=False)
+			return
+		data = episode_candidates(shows, muted_shows(), ws.get_next_episodes(nextep_content))
 		if watched_indicators == 1: resformat, resinsert, list_type = '%Y-%m-%dT%H:%M:%S.%fZ', '2000-01-01T00:00:00.000Z', 'episode.next_trakt'
 		else: resformat, resinsert, list_type = '%Y-%m-%d %H:%M:%S', '2000-01-01 00:00:00', 'episode.next_fenlight'
-		if include_unwatched != 0:
-			if include_unwatched in (1, 3):
-				from apis.trakt_api import trakt_watchlist
-				try:
-					watchlist = trakt_watchlist('tvshow', '')
-					unwatched.extend([{'media_ids': i['media_ids'], 'season': 1, 'episode': 0, 'unwatched': True, 'title': i['title']} for i in watchlist])
-				except: pass
-			if include_unwatched in (2, 3):
-				from caches.favorites_cache import favorites_cache
-				try:
-					favorites = favorites_cache.get_favorites('tvshow')
-					unwatched.extend([{'media_ids': {'tmdb': int(i['tmdb_id'])}, 'season': 1, 'episode': 0, 'unwatched': True, 'title': i['title']} \
-									for i in favorites if not int(i['tmdb_id']) in [x['media_ids']['tmdb'] for x in data]])
-				except: pass
-			data += unwatched
 	elif list_type == 'episode.progress': data = ws.get_in_progress_episodes()
 	elif list_type == 'episode.recently_watched': data = ws.get_recently_watched('episode', short_list=True)
 	elif list_type == 'episode.trakt':

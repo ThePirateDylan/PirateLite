@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+    <defaultcontrol always="true">21</defaultcontrol>
+    <controls>
+        <control type="image">
+            <width>1920</width>
+            <height>1080</height>
+            <texture colordiffuse="A006101C">fenlight_common/white.png</texture>
+        </control>
+        <control type="group">
+            <left>584</left>
+            <top>302</top>
+            <width>752</width>
+            <height>476</height>
+            <animation effect="slide" start="0,0" end="0,-43" time="0" condition="String.IsEqual(Window.Property(can_unfollow),true)">Conditional</animation>
+            <animation effect="fade" start="0" end="100" time="110">WindowOpen</animation>
+            <control type="image">
+                <width>752</width>
+                <height>476</height>
+                <animation effect="zoom" start="100,100" end="100,118.067" center="0,0" time="0" condition="String.IsEqual(Window.Property(can_unfollow),true)">Conditional</animation>
+                <texture colordiffuse="FF28465D">fenlight_common/white.png</texture>
+            </control>
+            <control type="image">
+                <left>3</left>
+                <top>3</top>
+                <width>746</width>
+                <height>470</height>
+                <animation effect="zoom" start="100,100" end="100,118.298" center="0,0" time="0" condition="String.IsEqual(Window.Property(can_unfollow),true)">Conditional</animation>
+                <texture>special://skin/media/pirate-depth/spotlight-well.png</texture>
+            </control>
+            <control type="label">
+                <left>36</left>
+                <top>22</top>
+                <width>680</width>
+                <height>66</height>
+                <font>Bold36</font>
+                <label>$INFO[Window.Property(media_title)]</label>
+                <textcolor>FFFFFFFF</textcolor>
+                <scroll>false</scroll>
+            </control>
+            <control type="grouplist" id="20">
+                <left>28</left>
+                <top>110</top>
+                <width>696</width>
+                <height>424</height>
+                <orientation>vertical</orientation>
+                <itemgap>10</itemgap>
+                <onup>20</onup>
+                <ondown>20</ondown>
+                <control type="button" id="21">
+                    <width>696</width>
+                    <height>76</height>
+                    <label>Rescrape &amp; Select Source</label>
+                    <align>left</align>
+                    <textoffsetx>26</textoffsetx>
+                    <font>Reg30</font>
+                    <textcolor>FFEEF5FF</textcolor>
+                    <focusedcolor>FFFFFFFF</focusedcolor>
+                    <disabledcolor>FF8396A8</disabledcolor>
+                    <texturefocus border="12">special://skin/media/pirate-depth/sidebar-selector.png</texturefocus>
+                    <texturenofocus border="12" colordiffuse="FF7792AA">special://skin/media/pirate-depth/sidebar-selector.png</texturenofocus>
+                </control>
+                <control type="button" id="22">
+                    <width>696</width>
+                    <height>76</height>
+                    <label>Scrape with All Filters Ignored</label>
+                    <align>left</align>
+                    <textoffsetx>26</textoffsetx>
+                    <font>Reg30</font>
+                    <textcolor>FFEEF5FF</textcolor>
+                    <focusedcolor>FFFFFFFF</focusedcolor>
+                    <disabledcolor>FF8396A8</disabledcolor>
+                    <texturefocus border="12">special://skin/media/pirate-depth/sidebar-selector.png</texturefocus>
+                    <texturenofocus border="12" colordiffuse="FF7792AA">special://skin/media/pirate-depth/sidebar-selector.png</texturenofocus>
+                </control>
+                <control type="button" id="23">
+                    <width>696</width>
+                    <height>76</height>
+                    <label>Mark Watched</label>
+                    <align>left</align>
+                    <textoffsetx>26</textoffsetx>
+                    <font>Reg30</font>
+                    <textcolor>FFEEF5FF</textcolor>
+                    <focusedcolor>FFFFFFFF</focusedcolor>
+                    <disabledcolor>FF8396A8</disabledcolor>
+                    <texturefocus border="12">special://skin/media/pirate-depth/sidebar-selector.png</texturefocus>
+                    <texturenofocus border="12" colordiffuse="FF7792AA">special://skin/media/pirate-depth/sidebar-selector.png</texturenofocus>
+                </control>
+                <control type="button" id="24">
+                    <width>696</width>
+                    <height>76</height>
+                    <label>Clear Progress</label>
+                    <align>left</align>
+                    <textoffsetx>26</textoffsetx>
+                    <font>Reg30</font>
+                    <textcolor>FFEEF5FF</textcolor>
+                    <focusedcolor>FFFFFFFF</focusedcolor>
+                    <disabledcolor>FF8396A8</disabledcolor>
+                    <texturefocus border="12">special://skin/media/pirate-depth/sidebar-selector.png</texturefocus>
+                    <texturenofocus border="12" colordiffuse="FF7792AA">special://skin/media/pirate-depth/sidebar-selector.png</texturenofocus>
+                </control>
+                <control type="button" id="25">
+                    <visible>String.IsEqual(Window.Property(can_unfollow),true)</visible>
+                    <width>696</width>
+                    <height>76</height>
+                    <label>Stop Following New Episodes</label>
+                    <align>left</align>
+                    <textoffsetx>26</textoffsetx>
+                    <font>Reg30</font>
+                    <textcolor>FFEEF5FF</textcolor>
+                    <focusedcolor>FFFFFFFF</focusedcolor>
+                    <disabledcolor>FF8396A8</disabledcolor>
+                    <texturefocus border="12">special://skin/media/pirate-depth/sidebar-selector.png</texturefocus>
+                    <texturenofocus border="12" colordiffuse="FF7792AA">special://skin/media/pirate-depth/sidebar-selector.png</texturenofocus>
+                </control>
+            </control>
+        </control>
+    </controls>
+</window>

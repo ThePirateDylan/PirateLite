@@ -303,7 +303,10 @@ def favorites_manager_choice(params):
 	if not kodi_utils.confirm_dialog(heading=heading, text=text): return
 	success = function(media_type, tmdb_id, title)
 	if success:
-		if refresh: kodi_utils.kodi_refresh()
+		if media_type == 'tvshow':
+			from modules.new_episode_follows import set_muted
+			set_muted([(int(tmdb_id), False)])
+		if refresh or media_type == 'tvshow': kodi_utils.kodi_refresh()
 		kodi_utils.notification('Success', 3500)
 	else: kodi_utils.notification('Error', 3500)
 	if people_favorite and success: return text
@@ -619,6 +622,62 @@ def assign_episode_group_choice(params):
 	episode_groups_cache.set(tmdb_id, group_data)
 	kodi_utils.notification('Success', 2000)
 
+def tv_favorite_choice(params):
+	from modules.new_episode_follows import toggle_favorite
+	return toggle_favorite(params)
+
+def new_episode_follows_choice(params):
+	from modules.new_episode_follows import choose
+	return choose()
+
+def media_actions_choice(params):
+	from windows.base_window import open_window
+	from modules import watched_status
+	media_type = params.get('media_type')
+	if media_type not in ('movie', 'episode', 'tvshow', 'season') or not str(params.get('tmdb_id', '')).isdigit(): return
+	playable = media_type in ('movie', 'episode')
+	can_mark = params.get('can_mark') == 'true'
+	can_clear = playable and params.get('can_clear') == 'true'
+	can_unfollow = media_type == 'episode' and params.get('can_unfollow') == 'true'
+	title = params.get('title') or 'Media options'
+	if media_type == 'episode': title += '  ·  S%s: E%s' % (params['season'], params['episode'])
+	elif media_type == 'season': title += '  ·  Season %s' % params['season']
+	choice = open_window(('windows.default_dialogs', 'MediaActions'), 'pirate_media_actions.xml',
+						title=title, playable=playable, can_mark=can_mark, can_clear=can_clear, can_unfollow=can_unfollow)
+	if can_unfollow and choice == 'unfollow':
+		from modules.new_episode_follows import set_muted, refresh
+		set_muted([(int(params['tmdb_id']), True)])
+		refresh()
+		return kodi_utils.notification('Stopped following %s' % params['title'])
+	if playable and choice in ('clear_and_rescrape', 'scrape_with_filters_ignored'):
+		return _playback_source_choice(choice, media_type, params['tmdb_id'], params)
+	if can_mark and choice == 'mark':
+		mark = {'movie': watched_status.mark_movie, 'episode': watched_status.mark_episode,
+				'tvshow': watched_status.mark_tvshow, 'season': watched_status.mark_season}
+		return mark[media_type](dict(params, action='mark_as_watched'))
+	if can_clear and choice == 'clear':
+		return watched_status.erase_bookmark(media_type, params['tmdb_id'], params.get('season', ''), params.get('episode', ''), 'true')
+
+def _playback_source_choice(choice, media_type, tmdb_id, params):
+	from modules.sources import Sources
+	if choice == 'clear_and_rescrape':
+		from caches.base_cache import clear_cache
+		from caches.external_cache import ExternalCache
+		kodi_utils.show_busy_dialog()
+		try:
+			clear_cache('internal_scrapers', silent=True)
+			ExternalCache().delete_cache_single(media_type, str(tmdb_id))
+		finally: kodi_utils.hide_busy_dialog()
+	key = settings.playback_key()
+	play = {'mode': 'playback.%s' % key, key: key, 'media_type': media_type, 'tmdb_id': tmdb_id,
+			'prescrape': 'false', 'autoplay': 'false'}
+	if media_type == 'episode':
+		play.update(season=params['season'], episode=params['episode'], playcount=params.get('playcount', '0'))
+	if choice == 'scrape_with_filters_ignored':
+		play['ignore_scrape_filters'] = 'true'
+		kodi_utils.set_property('fs_filterless_search', 'true')
+	return Sources().playback_prep(play)
+
 def playback_choice(params):
 	from modules.utils import get_datetime
 	from modules.debrid import debrid_for_ext_cache_check
@@ -651,7 +710,9 @@ def playback_choice(params):
 	kwargs = {'items': json.dumps(list_items), 'heading': 'Playback Options'}
 	choice = kodi_utils.select_dialog([i['function'] for i in items], **kwargs)
 	if choice == None: return kodi_utils.notification('Cancelled', 2500)
-	if choice in ('clear_and_rescrape', 'scrape_with_custom_values'):
+	if choice in ('clear_and_rescrape', 'scrape_with_filters_ignored'):
+		return _playback_source_choice(choice, media_type, meta['tmdb_id'], params)
+	if choice == 'scrape_with_custom_values':
 		kodi_utils.show_busy_dialog()
 		from caches.base_cache import clear_cache
 		from caches.external_cache import ExternalCache
@@ -659,10 +720,6 @@ def playback_choice(params):
 		ExternalCache().delete_cache_single(media_type, str(meta['tmdb_id']))
 		kodi_utils.hide_busy_dialog()
 	if choice == 'scrape':
-		if media_type == 'movie': play_params = {'mode': play_mode, 'media_type': 'movie', 'tmdb_id': meta['tmdb_id'], 'autoplay': 'false', 'prescrape': 'false'}
-		else: play_params = {'mode': play_mode, 'media_type': 'episode', 'tmdb_id': meta['tmdb_id'],
-							'season': season, 'episode': episode, 'autoplay': 'false', 'prescrape': 'false'}
-	elif choice == 'clear_and_rescrape':
 		if media_type == 'movie': play_params = {'mode': play_mode, 'media_type': 'movie', 'tmdb_id': meta['tmdb_id'], 'autoplay': 'false', 'prescrape': 'false'}
 		else: play_params = {'mode': play_mode, 'media_type': 'episode', 'tmdb_id': meta['tmdb_id'],
 							'season': season, 'episode': episode, 'autoplay': 'false', 'prescrape': 'false'}
@@ -683,12 +740,6 @@ def playback_choice(params):
 												'disabled_ext_ignored': 'true', 'prescrape': 'false', 'autoplay': 'false'}
 		else: play_params = {'mode': play_mode, 'media_type': 'episode', 'tmdb_id': meta['tmdb_id'], 'season': season,
 							'episode': episode, 'disabled_ext_ignored': 'true', 'prescrape': 'false', 'autoplay': 'false'}
-	elif choice == 'scrape_with_filters_ignored':
-		if media_type == 'movie': play_params = {'mode': play_mode, 'media_type': 'movie', 'tmdb_id': meta['tmdb_id'],
-												'ignore_scrape_filters': 'true', 'prescrape': 'false', 'autoplay': 'false'}
-		else: play_params = {'mode': play_mode, 'media_type': 'episode', 'tmdb_id': meta['tmdb_id'], 'season': season,
-							'episode': episode, 'ignore_scrape_filters': 'true', 'prescrape': 'false', 'autoplay': 'false'}
-		kodi_utils.set_property('fs_filterless_search', 'true')
 	elif choice == 'scrape_with_episode_group':
 		choice = episode_groups_choice({'meta': meta, 'poster': poster})
 		if choice == None: return playback_choice(params)

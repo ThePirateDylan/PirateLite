@@ -124,12 +124,13 @@ class TraktMonitor:
 		monitor, player = kodi_utils.kodi_monitor(), kodi_utils.kodi_player()
 		wait_for_abort, is_playing = monitor.waitForAbort, player.isPlayingVideo
 		while not monitor.abortRequested():
-			while is_playing() or kodi_utils.get_property(pause_services_prop) == 'true': wait_for_abort(10)
+			while is_playing() or kodi_utils.get_property(pause_services_prop) == 'true':
+				if wait_for_abort(10): return
 			wait_time = 1800
 			try:
 				sync_interval, wait_time = trakt_sync_interval()
 				next_update_string = update_string % sync_interval
-				if trakt_user_active: status = trakt_sync_activities()
+				if trakt_user_active(): status = trakt_sync_activities()
 				else: status = 'no_auth'
 				if status == 'failed': kodi_utils.logger('The Pirate', trakt_service_string % ('Failed. Error from Trakt', next_update_string))
 				elif status == 'no_auth': kodi_utils.logger('The Pirate', trakt_service_string % ('Not Run. No Current Trakt Account', next_update_string))
@@ -138,7 +139,7 @@ class TraktMonitor:
 						kodi_utils.logger('The Pirate', trakt_service_string % ('Success. %s' % trakt_success_line_dict[status], next_update_string))
 					else:
 						kodi_utils.logger('The Pirate', trakt_service_string % ('Success. No Changes Needed', next_update_string))# 'not needed'
-					if status == 'success' and get_setting('fenlight.trakt.refresh_widgets', 'false') == 'true':
+					if status == 'success' and get_setting('fenlight.trakt.refresh_widgets', 'true') == 'true':
 						kodi_utils.run_plugin({'mode': 'kodi_refresh'})
 			except Exception as e: kodi_utils.logger('The Pirate', trakt_service_string % ('Failed', 'The following Error Occured: %s' % str(e)))
 			wait_for_abort(wait_time)
@@ -227,12 +228,11 @@ class TVGuidePreloader:
 			retire_guide_probe_misses()
 		except Exception as exc:
 			kodi_utils.logger('TV Guide', 'cache migration deferred: %s' % exc)
-		refresh_pending = False
 		requested_day = 0
 		while not monitor.abortRequested():
 			ready = False
 			try:
-				if kodi_utils.get_property(pause_services_prop) == 'true' or player.isPlayingVideo():
+				if kodi_utils.get_property(pause_services_prop) == 'true' or player.isPlayingVideo() or kodi_utils.get_property('fenlight.tvguide_tuning') == 'true':
 					wait_for_abort(15)
 					continue
 				kodi_utils.set_property('fenlight.tvguide_preload_running', 'true')
@@ -242,26 +242,12 @@ class TVGuidePreloader:
 					kodi_utils.clear_property('fenlight.tvguide_prepare_day')
 					if request_day != '': requested_day = request_day
 					elif not kodi_utils.get_visibility('Window.IsActive(Videos)'): requested_day = 0
-					generation = kodi_utils.get_property('fenlight.tvguide_catalog_generation')
 					force_retry = kodi_utils.get_property('fenlight.tvguide_prepare_retry')
 					kodi_utils.clear_property('fenlight.tvguide_prepare_retry')
 					ready = prewarm_snapshot(monitor, player, day_offset=requested_day, force_retry=force_retry)
-					changed = generation != kodi_utils.get_property('fenlight.tvguide_catalog_generation')
 				finally:
 					kodi_utils.clear_property('fenlight.tvguide_preload_running')
-				# Only refresh a Guide which actually rendered pending rows. Let
-				# Kodi finish its first directory load before issuing the refresh.
-				if ready or changed: refresh_pending = True
-				if refresh_pending and kodi_utils.get_property('fenlight.tvguide_refresh_when_ready') == 'true':
-					for _ in range(30):
-						if monitor.waitForAbort(0.1) or not kodi_utils.get_visibility('Window.IsActive(Videos)'):
-							break
-						if not kodi_utils.get_visibility('Container.IsUpdating'):
-							if refresh_visible_guide():
-								kodi_utils.clear_property('fenlight.tvguide_refresh_when_ready')
-								refresh_pending = False
-							# A busy/closing view must not consume its pending refresh.
-							break
+				refresh_visible_guide()
 				if ready:
 					kodi_utils.logger('The Pirate', 'TV Guide startup snapshot is ready')
 				else:
@@ -270,70 +256,18 @@ class TVGuidePreloader:
 				kodi_utils.logger('TV Guide Preload', 'startup prewarm failed: %s' % str(e))
 			# Reuse this worker for cold guide requests after startup. No directory
 			# invocation fetches catalogs, and no extra worker is launched.
-			for _ in range(60 if ready else 1):
+			for tick in range(60 if ready else 1):
 				if wait_for_abort(10): break
 				if kodi_utils.get_property('fenlight.tvguide_prepare_day') != '': break
+				if (tick + 1) % 6 == 0 and not player.isPlayingVideo():
+					try: refresh_visible_guide()
+					except Exception as exc: kodi_utils.logger('TV Guide Refresh', type(exc).__name__)
 		try: del monitor
 		except: pass
 		try: del player
 		except: pass
 		return kodi_utils.logger('The Pirate', 'TVGuidePreloader Service Finished')
 
-
-class TVGuideRefresher:
-	"""Refresh an already-built guide cache quietly during active playback."""
-	def run(self):
-		kodi_utils.logger('The Pirate', 'TVGuideRefresher Service Starting')
-		monitor, player = kodi_utils.kodi_monitor(), kodi_utils.kodi_player()
-		wait_for_abort = monitor.waitForAbort
-		playback_started, last_check = None, 0
-		playback_file, end_refresh_attempted = None, False
-		while not monitor.abortRequested():
-			if wait_for_abort(30): break
-			now = time()
-			if kodi_utils.get_property(pause_services_prop) == 'true':
-				playback_started = None
-				playback_file, end_refresh_attempted = None, False
-				continue
-			try:
-				is_playing = player.isPlayingVideo()
-			except Exception:
-				is_playing = False
-			if not is_playing:
-				playback_started = None
-				playback_file, end_refresh_attempted = None, False
-				continue
-			if playback_started is None:
-				playback_started = now
-				continue
-			# Let playback settle, then check at most once per minute. No guide cache
-			# is created at startup: the first guide open still owns the progress UI.
-			if now - playback_started < 60 or now - last_check < 60: continue
-			last_check = now
-			cache_key = kodi_utils.get_property('fenlight.tvguide_snapshot_key')
-			if not cache_key: continue
-			try:
-				from indexers.tv_guide import (
-					SNAPSHOT_PRE_END_REFRESH_SECONDS, playback_seconds_remaining,
-					refresh_snapshot_for_key, should_refresh_before_end,
-				)
-				try: current_file = player.getPlayingFile()
-				except Exception: current_file = None
-				if current_file != playback_file:
-					playback_file, end_refresh_attempted = current_file, False
-				remaining = playback_seconds_remaining(player)
-				if remaining is None or remaining > SNAPSHOT_PRE_END_REFRESH_SECONDS:
-					end_refresh_attempted = False
-				force_refresh = should_refresh_before_end(remaining, end_refresh_attempted)
-				if force_refresh: end_refresh_attempted = True
-				refresh_snapshot_for_key(cache_key, monitor, force=force_refresh)
-			except Exception as e:
-				kodi_utils.logger('TV Guide Refresh', 'Background refresh failed: %s' % str(e))
-		try: del monitor
-		except: pass
-		try: del player
-		except: pass
-		return kodi_utils.logger('The Pirate', 'TVGuideRefresher Service Finished')
 
 class AutoStart:
 	def run(self):
@@ -398,7 +332,6 @@ class FenLightMonitor(Monitor):
 		Thread(target=TraktMonitor().run).start()
 		Thread(target=UpdateCheck().run).start()
 		Thread(target=WidgetRefresher().run).start()
-		Thread(target=TVGuideRefresher().run).start()
 		Thread(target=TVGuidePreloader().run).start()
 		try: AutoStart().run()
 		except Exception as e: kodi_utils.logger('AutoStart', str(e))

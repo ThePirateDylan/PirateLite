@@ -175,9 +175,12 @@ def tune(program, logo):
                       autoplay='true', tv_guide_channel_logo=logo, tv_guide_join_seconds=program.get('_guide_join_seconds',0))
         playback_key = settings.playback_key()
         params[playback_key] = playback_key
+        if program.get('_guide_slot_end'):
+            params['_guide_scheduled'] = True
         sources = FoodSources()
         sources.player_class = FoodPlayer
         sources.playback_prep(params)
-        if not sources.unavailable:return
+        if not sources.unavailable:
+            return program.get('_guide_slot_end') if sources.channel_finished else None
         remember(False)
     kodi_utils.notification('Food Netwurk: no playable episode found in this programming block.', 4000)

@@ -24,7 +24,7 @@
             <screenshot>resources/screenshot-03.jpg</screenshot>
         </assets>
     </extension>
-</addon><addon id="plugin.video.pirate" name="The Pirate Streaming" provider-name="The Pirate Dylan" version="2.2.108">
+</addon><addon id="plugin.video.pirate" name="The Pirate Streaming" provider-name="The Pirate Dylan" version="2.2.109">
     <requires>
         <import addon="xbmc.python" version="3.0.0" />
         <import addon="script.module.pil" version="1.1.7" />
@@ -46,15 +46,15 @@
             <icon>pirate-branding-20261125-icon.png</icon>
             <fanart>pirate-branding-20261125-fanart.jpg</fanart>
         </assets>
-        <news>Improved TV Guide loading. The loading screen stays up until every channel has program information, with a retry option if preparation fails. Includes the updated Home, TV Shows and Movies layouts in Pirate Skin 2.2.101.</news>
+        <news>Long-press a movie or episode for source selection, watched status and playback progress. TV Guide channels can load independently. Guide preparation pauses during playback, and scheduled channels request their start position before playback.</news>
     </extension>
-</addon><addon id="plugin.video.tmdb.pirate.helper" version="1.0.14" name="The Pirate TMDb Helper" provider-name="The Pirate Dylan">
+</addon><addon id="plugin.video.tmdb.pirate.helper" version="1.0.15" name="The Pirate TMDb Helper" provider-name="The Pirate Dylan">
 <requires>
   <import addon="xbmc.python" version="3.0.1" />
   <import addon="script.module.requests" version="2.9.1" />
   <import addon="script.module.pil" version="1.1.7" />
   <import addon="script.module.addon.signals" version="0.0.6" />
-  <import addon="script.module.pirate" version="1.0.0" />
+  <import addon="script.module.pirate" version="1.0.4" />
   <import addon="script.module.infotagger" version="0.0.5" />
   <import addon="script.module.beautifulsoup4" version="4.9.3" />
   <import addon="script.module.qrcode" version="6.1.0" />
@@ -107,10 +107,10 @@
     <assets><icon>pirate-branding-20261125-icon.png</icon><fanart>pirate-branding-20261125-fanart.jpg</fanart>
         </assets>
   </extension>
-</addon><addon id="screensaver.pirate" name="The Pirate Screensaver" version="1.0.6" provider-name="The Pirate Dylan">
+</addon><addon id="screensaver.pirate" name="The Pirate Screensaver" version="1.0.7" provider-name="The Pirate Dylan">
     <requires>
-        <import addon="script.pirate.shortcuts" version="1.0.0" />
-        <import addon="skin.pirate" version="1.0.0" />
+        <import addon="script.pirate.shortcuts" version="1.0.2" />
+        <import addon="skin.pirate" version="2.2.102.25" />
     </requires>
     
     <extension point="xbmc.ui.screensaver" library="default.py" />
@@ -309,18 +309,18 @@
         <website>https://github.com/ThePirateDylan/thepiratestreaming/tree/main/repo/script.pirate.widgets</website>
         <source />
     </extension>
-</addon><addon id="skin.pirate" version="2.2.102.24" name="The Pirate Skin" provider-name="The Pirate Dylan">
+</addon><addon id="skin.pirate" version="2.2.102.25" name="The Pirate Skin" provider-name="The Pirate Dylan">
 	<requires>
 		<import version="5.17.0" addon="xbmc.gui" />
 		<import addon="script.pirate.helper" version="1.1.42" />
-		<import addon="script.pirate.toolbox" version="1.0.1" />
-		<import addon="script.pirate.widgets" version="1.0.3" />
+		<import addon="script.pirate.toolbox" version="1.0.3" />
+		<import addon="script.pirate.widgets" version="1.0.5" />
 		<import addon="script.pirate.shortcuts" version="1.0.2" />
 		<import addon="resource.images.studios.coloured" version="0.0.24" />
-		<import addon="plugin.video.tmdb.pirate.helper" version="1.0.10" />
+		<import addon="plugin.video.tmdb.pirate.helper" version="1.0.15" />
 		<import addon="plugin.program.autocompletion" version="2.1.4" />
-		<import addon="plugin.video.pirate" version="2.2.85" />
-        <import addon="script.pirate.maintenance" version="1.0.4" />
+		<import addon="plugin.video.pirate" version="2.2.109" />
+        <import addon="script.pirate.maintenance" version="1.0.7" />
 		<import addon="resource.uisounds.pirate" version="1.0.2" />
 	</requires>
 	<extension debugging="false" defaultthemename="Textures.xbt" effectslowdown="1" point="xbmc.gui.skin">
@@ -337,7 +337,7 @@
 		<description lang="es_ES">The Pirate Streaming - tu hogar de películas y series favoritas!</description>
 		<description lang="es_AR">The Pirate Streaming - tu hogar de películas y series favoritas!</description>
 		<description lang="es_MX">The Pirate Streaming - tu hogar de películas y series favoritas!</description>
-		<news>Removed My Stars from the sidebar. Hide parent-folder arrow tiles and select Pirate UI Sounds automatically when the skin is first updated.</news>
+		<news>Browse seasons and episodes side by side, with show artwork, episode summaries and a full-row focus border. Long-press media for source selection, watched status and playback progress. Includes the new Pirate startup animation and a TV Guide with landscape programme artwork and simpler listings.</news>
 		<platform>all</platform>
 		<license>GPL v2.0</license>
 		<forum />

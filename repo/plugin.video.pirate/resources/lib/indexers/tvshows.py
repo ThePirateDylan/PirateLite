@@ -229,7 +229,9 @@ class TVShows:
 			if self.is_external:
 				cm.extend([['refresh', ('[B]Refresh Widgets[/B]', 'RunPlugin(%s)' % self.build_url({'mode': 'refresh_widgets'}))],
 						['reload', ('[B]Reload Widgets[/B]', 'RunPlugin(%s)' % self.build_url({'mode': 'kodi_refresh'}))]])
-			cm = self.context_menu(cm)
+			if kodi_utils.current_skin() == 'skin.pirate':
+				cm = kodi_utils.pirate_media_menu('tvshow', tmdb_id, title, not playcount and not unaired, tvdb_id=tvdb_id)
+			else: cm = self.context_menu(cm)
 			listitem.setLabel(title)
 			listitem.addContextMenuItems(cm)
 			listitem.setArt({'poster': poster, 'fanart': fanart, 'icon': poster, 'clearlogo': clearlogo, 'landscape': landscape, 'thumb': thumb, 'icon': landscape,

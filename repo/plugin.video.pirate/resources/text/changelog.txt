@@ -1,3 +1,12 @@
+[COLOR dodgerblue][B]Version 2.2.109 - Media options and TV Guide[/B][/COLOR]
+- New Episodes for You follows favorite TV shows. Long-press a suggestion to stop following it, or choose shows in Tools.
+- Sync complete Trakt watched history, progress and lists across devices.
+- Long-press a movie or episode to rescrape, ignore filters, mark it watched or clear saved progress.
+- Show available TV Guide listings while other channels prepare. Pause preparation during playback and join seekable broadcasts at their scheduled position.
+- Rotate upcoming TV Guide slots across the channel catalog as titles arrive, keeping the current broadcast in place.
+- Keep the tuned channel playing when Kodi delivers the end-of-program event late.
+- Continue with the next scheduled show on the tuned channel. Show loading progress and simplify live guide navigation.
+
 [COLOR dodgerblue][B]Version 2.2.107 - TV Guide and Widget Layouts[/B][/COLOR]
 - Keep the TV Guide loading screen visible until every channel has program information.
 - Prepare guide listings in the background and reduce repeated loading work.

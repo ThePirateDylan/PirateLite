@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8"?>
+<includes>
+    <variable name="PirateBrowserSynopsis">
+        <value condition="!String.IsEmpty(Container.ShowPlot)">$INFO[Container.ShowPlot]</value>
+        <value condition="Control.IsVisible(525)">$INFO[Container(5250).ListItem.Plot]</value>
+        <value>$INFO[Container(527).ListItem.Plot]</value>
+    </variable>
+    <variable name="PirateBrowserArt">
+        <value condition="Control.IsVisible(525) + Skin.HasSetting(View525_DetailsShowFanart)">$VAR[View525SeasonOrShowLandscape]</value>
+        <value condition="Control.IsVisible(527) + Skin.HasSetting(View527_DetailsShowFanart)">$VAR[View527SeasonOrShowLandscape]</value>
+        <value>$VAR[fanartBackground]</value>
+    </variable>
+    <include name="PirateBrowserPanels">
+        <control type="image">
+            <left>0</left>
+            <top>0</top>
+            <width>1920</width>
+            <height>1080</height>
+            <texture colordiffuse="ff071321">colors/color_white.png</texture>
+        </control>
+        <control type="image">
+            <left>24</left>
+            <top>24</top>
+            <width>744</width>
+            <height>1032</height>
+            <texture colordiffuse="ff28465d">colors/color_white.png</texture>
+        </control>
+        <control type="image">
+            <left>27</left>
+            <top>27</top>
+            <width>738</width>
+            <height>1026</height>
+            <texture>pirate-depth/spotlight-well.png</texture>
+        </control>
+        <control type="image">
+            <left>784</left>
+            <top>24</top>
+            <width>1112</width>
+            <height>1032</height>
+            <texture colordiffuse="ff28465d">colors/color_white.png</texture>
+        </control>
+        <control type="image">
+            <left>787</left>
+            <top>27</top>
+            <width>1106</width>
+            <height>1026</height>
+            <texture>pirate-depth/spotlight-well.png</texture>
+        </control>
+        <control type="image">
+            <left>27</left>
+            <top>27</top>
+            <width>738</width>
+            <height>290</height>
+            <visible>!Player.HasVideo + ![[Control.IsVisible(525) + Skin.HasSetting(View525_DisableFanArt)] | [Control.IsVisible(527) + Skin.HasSetting(View527_DisableFanArt)]]</visible>
+            <texture background="true">$VAR[PirateBrowserArt]</texture>
+            <aspectratio aligny="center">scale</aspectratio>
+        </control>
+        <control type="image">
+            <left>27</left>
+            <top>27</top>
+            <width>738</width>
+            <height>290</height>
+            <visible>!Player.HasVideo + ![[Control.IsVisible(525) + Skin.HasSetting(View525_DisableFanArt)] | [Control.IsVisible(527) + Skin.HasSetting(View527_DisableFanArt)]]</visible>
+            <texture colordiffuse="58051320">colors/color_white.png</texture>
+        </control>
+        <control type="image">
+            <left>27</left>
+            <top>27</top>
+            <width>738</width>
+            <height>290</height>
+            <visible>!Player.HasVideo + ![[Control.IsVisible(525) + Skin.HasSetting(View525_DisableFanArt)] | [Control.IsVisible(527) + Skin.HasSetting(View527_DisableFanArt)]]</visible>
+            <texture>overlays/gradient_episodes.png</texture>
+        </control>
+        <control type="textbox">
+            <left>54</left>
+            <top>402</top>
+            <width>690</width>
+            <height>144</height>
+            <font>Reg26</font>
+            <textcolor>ffdae6ee</textcolor>
+            <align>left</align>
+            <aligny>top</aligny>
+            <label>$VAR[PirateBrowserSynopsis]</label>
+        </control>
+    </include>
+    <include name="PirateSeasonCard">
+        <param name="tint" default="ff668095" />
+        <param name="name" default="$INFO[ListItem.Label]" />
+        <param name="count" default="" />
+        <definition>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>696</width>
+                <height>72</height>
+                <texture border="12" colordiffuse="$PARAM[tint]">pirate-depth/sidebar-selector.png</texture>
+            </control>
+            <control type="label">
+                <left>24</left>
+                <top>1</top>
+                <width>384</width>
+                <height>68</height>
+                <font>Reg30</font>
+                <textcolor>white</textcolor>
+                <align>left</align>
+                <aligny>center</aligny>
+                <label>[B]$PARAM[name][/B]</label>
+            </control>
+            <control type="label">
+                <left>412</left>
+                <top>1</top>
+                <width>256</width>
+                <height>68</height>
+                <font>Reg26</font>
+                <textcolor>ffdeebf6</textcolor>
+                <align>right</align>
+                <aligny>center</aligny>
+                <label>$PARAM[count]</label>
+            </control>
+        </definition>
+    </include>
+    <include name="PirateEpisodeCard">
+        <param name="number" default="" />
+        <param name="title" default="" />
+        <param name="date" default="" />
+        <param name="showdate" default="false" />
+        <param name="scrollplot" default="false" />
+        <definition>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>1064</width>
+                <height>224</height>
+                <texture colordiffuse="ff35536a">colors/color_white.png</texture>
+            </control>
+            <control type="image">
+                <left>2</left>
+                <top>2</top>
+                <width>1060</width>
+                <height>220</height>
+                <texture>pirate-depth/spotlight-well.png</texture>
+            </control>
+            <control type="image">
+                <left>12</left>
+                <top>12</top>
+                <width>352</width>
+                <height>198</height>
+                <texture fallback="video.png">$VAR[LandscapeImage]</texture>
+                <aspectratio aligny="center">scale</aspectratio>
+            </control>
+            <control type="image">
+                <left>12</left>
+                <top>12</top>
+                <width>352</width>
+                <height>198</height>
+                <texture>overlays/gradient_episodes.png</texture>
+            </control>
+            <control type="label">
+                <left>26</left>
+                <top>152</top>
+                <width>318</width>
+                <height>48</height>
+                <font>Reg26</font>
+                <textcolor>white</textcolor>
+                <align>left</align>
+                <aligny>center</aligny>
+                <label>[B]$PARAM[number][/B]</label>
+            </control>
+            <control type="progress">
+                <left>24</left>
+                <top>199</top>
+                <width>328</width>
+                <height>5</height>
+                <visible>Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+                <texturebg colordiffuse="$INFO[Skin.String(BingieProgressBarBackgroundColor)]">diffuse/panel2.png</texturebg>
+                <lefttexture />
+                <midtexture colordiffuse="PirateSelection">diffuse/panel2.png</midtexture>
+                <righttexture />
+                <info>ListItem.PercentPlayed</info>
+            </control>
+            <control type="progress">
+                <left>24</left>
+                <top>199</top>
+                <width>328</width>
+                <height>5</height>
+                <visible>Integer.IsGreater(ListItem.PlayCount,0) + !ListItem.IsResumable</visible>
+                <texturebg colordiffuse="PirateSelection">diffuse/panel2.png</texturebg>
+                <lefttexture />
+                <midtexture colordiffuse="PirateSelection">diffuse/panel2.png</midtexture>
+                <righttexture />
+                <info>ListItem.PercentPlayed</info>
+            </control>
+            <control type="label">
+                <left>386</left>
+                <top>13</top>
+                <width>532</width>
+                <height>49</height>
+                <font>Reg30</font>
+                <textcolor>white</textcolor>
+                <align>left</align>
+                <aligny>center</aligny>
+                <label>[B]$PARAM[title][/B]</label>
+            </control>
+            <control type="label">
+                <left>923</left>
+                <top>13</top>
+                <width>116</width>
+                <height>49</height>
+                <font>Reg24</font>
+                <textcolor>ffdeebf6</textcolor>
+                <align>right</align>
+                <aligny>center</aligny>
+                <label>$INFO[ListItem.Duration(mins),(,m)]</label>
+            </control>
+            <control type="label">
+                <left>386</left>
+                <top>62</top>
+                <width>652</width>
+                <height>31</height>
+                <visible>$PARAM[showdate]</visible>
+                <font>Reg24</font>
+                <textcolor>ffb4cadd</textcolor>
+                <align>left</align>
+                <aligny>center</aligny>
+                <label>$PARAM[date]</label>
+            </control>
+            <control type="textbox">
+                <left>386</left>
+                <top>69</top>
+                <width>652</width>
+                <height>135</height>
+                <font>Reg24</font>
+                <textcolor>ffdae6ee</textcolor>
+                <align>left</align>
+                <aligny>top</aligny>
+                <label>$VAR[Plots]</label>
+                <animation effect="slide" end="0,29" time="0" condition="$PARAM[showdate]">Conditional</animation>
+                <autoscroll delay="6000" time="3000" repeat="10000">$PARAM[scrollplot]</autoscroll>
+            </control>
+        </definition>
+    </include>
+    <include name="PirateEpisodeFocusOutline">
+        <control type="image">
+            <left>0</left>
+            <top>0</top>
+            <width>1064</width>
+            <height>4</height>
+            <texture colordiffuse="PirateEdge">colors/color_white.png</texture>
+        </control>
+        <control type="image">
+            <left>0</left>
+            <top>220</top>
+            <width>1064</width>
+            <height>4</height>
+            <texture colordiffuse="PirateEdge">colors/color_white.png</texture>
+        </control>
+        <control type="image">
+            <left>0</left>
+            <top>4</top>
+            <width>4</width>
+            <height>216</height>
+            <texture colordiffuse="PirateEdge">colors/color_white.png</texture>
+        </control>
+        <control type="image">
+            <left>1060</left>
+            <top>4</top>
+            <width>4</width>
+            <height>216</height>
+            <texture colordiffuse="PirateEdge">colors/color_white.png</texture>
+        </control>
+    </include>
+</includes>

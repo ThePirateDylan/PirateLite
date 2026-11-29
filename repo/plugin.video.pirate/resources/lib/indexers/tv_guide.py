@@ -18,7 +18,6 @@ SNAPSHOT_CACHE_HOURS = 6
 SNAPSHOT_INITIAL_REFRESH_DELAY = 5 * 60
 SNAPSHOT_REFRESH_INTERVAL = 45 * 60
 SNAPSHOT_RETRY_DELAY = 10 * 60
-SNAPSHOT_PRE_END_REFRESH_SECONDS = 5 * 60
 SOURCE_NEGATIVE_CACHE_HOURS = SNAPSHOT_RETRY_DELAY / 3600.0
 MAX_GUIDE_SOURCE_PROBES_PER_CHANNEL = 6
 MAX_REFRESH_SOURCE_PROBES_PER_CHANNEL = 4
@@ -413,12 +412,6 @@ def _format_guide_date(value):
 	)
 
 
-def _guide_header(value):
-	return '%s   •   %s   •   YOUR ON-DEMAND CHANNELS' % (
-		_format_guide_date(value), _format_time(value),
-	)
-
-
 def _guide_day_url(day_offset):
 	return kodi_utils.build_url({
 		'mode': 'tvguide.main',
@@ -729,26 +722,6 @@ def safe_guide_join_target(offset_seconds, total_seconds, current_seconds=0.0, s
 	return offset
 
 
-def playback_seconds_remaining(player):
-	"""Return Kodi player time remaining, or None when duration data is unavailable."""
-	try:
-		total = float(player.getTotalTime())
-		current = float(player.getTime())
-	except Exception:
-		return None
-	if total <= 0 or current < 0:
-		return None
-	return max(total - current, 0.0)
-
-
-def should_refresh_before_end(remaining_seconds, already_attempted=False):
-	return (
-		remaining_seconds is not None
-		and remaining_seconds <= SNAPSHOT_PRE_END_REFRESH_SECONDS
-		and not already_attempted
-	)
-
-
 def _new_progress_state(total, show_progress=True):
 	return {
 		'dialog': None,
@@ -825,34 +798,48 @@ def _populated_channels(snapshot, channels):
 	return result
 
 
-def _add_pending_channel(handle, channel, start_time, day_offset, progress_state, preparing):
+def _pending_channel_item(channel, start_time, day_offset, progress_state, preparing):
 	item = kodi_utils.make_listitem()
-	status = 'Preparing catalog - you can return later' if preparing else 'TEMPORARILY UNAVAILABLE - retry channel catalog'
+	properties = {}
+	status = 'Listings pending' if preparing else 'Listings unavailable'
 	item.getVideoInfoTag(True).setPlot(channel.get('description','') + ' Select to browse this channel. Sources are checked when you play a program. Use Retry channel catalog to retry missing listings.')
 	item.setLabel(channel['name'])
 	item.setLabel2(channel['number'])
-	item.setArt({'banner': _channel_logo(channel)})
-	item.setProperty('channel_number', channel['number'])
-	item.setProperty('channel_name', channel['name'])
-	item.setProperty('channel_id', channel['id'])
-	item.setProperty('slot_1', status)
-	item.setProperty('guide_block_0', '8')
-	item.setProperty('guide_text_0', status)
+	logo = _channel_logo(channel)
+	item.setArt({'banner': logo, 'icon': logo})
+	properties['channel_number'] = channel['number']
+	properties['channel_name'] = channel['name']
+	properties['channel_id'] = channel['id']
+	properties['slot_1'] = status
+	properties['guide_block_0'] = '8'
+	properties['guide_text_0'] = status
 	axis_start = start_time.replace(minute=(start_time.minute // 30) * 30, second=0, microsecond=0)
 	for tick in range(4):
-		item.setProperty('guide_tick_%d' % tick, _format_time(axis_start + timedelta(minutes=30*tick)))
-	item.setProperty('guide_header', _guide_header(start_time))
-	for key, delta in (('guide_previous_url', -1), ('guide_next_url', 1)):
-		item.setProperty(key, _guide_day_url(_guide_day_offset({'day_offset': day_offset + delta})))
+		properties['guide_tick_%d' % tick] = _format_time(axis_start + timedelta(minutes=30*tick))
+	properties['guide_header'] = _format_guide_date(start_time)
 	url = kodi_utils.build_url({'mode': 'tvguide.channel', 'channel': channel['id']})
 	retry = kodi_utils.build_url({'mode':'tvguide.main','day_offset':str(day_offset),'retry_channel':channel['id']})
 	item.addContextMenuItems([('Retry channel catalog','Container.Update(%s,replace)' % retry)])
-	if kodi_utils.add_item(handle, url, item, True) is False: return False
+	item.setProperties(properties)
 	progress_state['rows_added'] += 1
 	progress_state['pending_rows'] = progress_state.get('pending_rows', 0) + 1
+	return url, item, True
 
 
-def _channel_item(handle, channel, start_time, fanart, progress_state, prevalidated=None, favourites=None, day_offset=0, prepare=False, schedule_rows=None):
+def _listing_title(program):
+	title = program['title']
+	if program.get('_guide_episode') is not None:
+		episode = ' S%s E%s' % (program.get('_guide_season'), program['_guide_episode'])
+		# Older saved schedules contain a UTF-8 dash decoded as Windows-1252.
+		for separator in (' \u2014', ' \xe2\u20ac\u201d'):
+			series, marker, _ = title.rpartition(separator + episode)
+			if marker:
+				title = series
+				break
+	return title + ' (unavailable)' if program.get('_guide_unavailable') else title
+
+
+def _channel_item(channel, start_time, fanart, progress_state, prevalidated=None, favourites=None, day_offset=0, prepare=False, schedule_rows=None, source_context=None):
 	if prevalidated is None:
 		catalog_started = perf_counter()
 		candidates = _channel_programs(channel, favourites)
@@ -875,6 +862,7 @@ def _channel_item(handle, channel, start_time, fanart, progress_state, prevalida
 	validated_programs = programs
 	item_started = perf_counter()
 	item = kodi_utils.make_listitem()
+	properties = {}
 	logo_started = perf_counter()
 	icon = _channel_logo(channel)
 	progress_state['logo_reference_seconds'] += perf_counter() - logo_started
@@ -882,9 +870,6 @@ def _channel_item(handle, channel, start_time, fanart, progress_state, prevalida
 		if schedule_rows is not None else _schedule_for_time(list(validated_programs), channel, start_time, count=9, prepare=prepare))
 	if not schedule:
 		return None
-	for entry in schedule:
-		if entry['program'].get('_guide_unavailable'):
-			entry['program'] = dict(entry['program'], title=entry['program']['title'] + ' (unavailable)')
 	programs = [entry['program'] for entry in schedule]
 	# Keep channel labels separate from the show's title in VideoInfoTag. Kodi
 	# exposes the title as ListItem.Label on some builds, so the skin uses the
@@ -900,7 +885,7 @@ def _channel_item(handle, channel, start_time, fanart, progress_state, prevalida
 	})
 	current_program = programs[0]
 	info = item.getVideoInfoTag(True)
-	info.setTitle(current_program['title'])
+	info.setTitle(_listing_title(current_program))
 	info.setPlot(current_program['plot'])
 	info.setMediaType(current_program['media_type'])
 	if current_program.get('media_type') == 'tvshow' and current_program.get('tmdb_id'):
@@ -911,31 +896,29 @@ def _channel_item(handle, channel, start_time, fanart, progress_state, prevalida
 				info.setMpaa(mpaa)
 		except Exception:
 			pass
-	item.setProperty('channel_number', channel['number'])
-	item.setProperty('channel_id', channel['id'])
-	item.setProperty('channel_name', channel['name'])
-	item.setProperty('channel_description', channel['description'])
+	properties['channel_number'] = channel['number']
+	properties['channel_id'] = channel['id']
+	properties['channel_name'] = channel['name']
+	properties['channel_description'] = channel['description']
 	day_offset = _guide_day_offset({'day_offset': day_offset})
-	item.setProperty('guide_header', _guide_header(start_time))
-	item.setProperty('guide_previous_url', _guide_day_url(max(-GUIDE_DAYS_BACK, day_offset - 1)))
-	item.setProperty('guide_next_url', _guide_day_url(min(GUIDE_DAYS_AHEAD, day_offset + 1)))
-	item.setProperty('now_title', current_program['title'])
-	item.setProperty('now_plot', current_program['plot'])
+	properties['guide_header'] = _format_guide_date(start_time)
+	properties['now_title'] = _listing_title(current_program)
+	properties['now_plot'] = current_program['plot']
 	slot_widths = _schedule_slot_widths(schedule[:3])
 	slot_left = 465
 	for index, entry in enumerate(schedule[:3], 1):
 		program = entry['program']
 		width = slot_widths[index - 1]
-		item.setProperty('slot_%s' % index, '%s–%s   %s' % (_format_time(entry['start']), _format_time(entry['end']), program['title']))
-		item.setProperty('program_%s_title' % index, program['title'])
-		item.setProperty('program_%s_plot' % index, program['plot'])
-		item.setProperty('program_%s_thumb' % index, program['thumb'])
-		item.setProperty('program_%s_duration' % index, str(entry['duration_minutes']))
-		item.setProperty('program_%s_daypart' % index, entry['daypart'])
-		item.setProperty('program_%s_width' % index, str(width))
-		item.setProperty('program_%s_left' % index, str(slot_left))
-		item.setProperty('program_%s_text_left' % index, str(slot_left + 14))
-		item.setProperty('program_%s_text_width' % index, str(max(width - 28, 24)))
+		properties['slot_%s' % index] = _listing_title(program)
+		properties['program_%s_title' % index] = _listing_title(program)
+		properties['program_%s_plot' % index] = program['plot']
+		properties['program_%s_thumb' % index] = program['thumb']
+		properties['program_%s_duration' % index] = str(entry['duration_minutes'])
+		properties['program_%s_daypart' % index] = entry['daypart']
+		properties['program_%s_width' % index] = str(width)
+		properties['program_%s_left' % index] = str(slot_left)
+		properties['program_%s_text_left' % index] = str(slot_left + 14)
+		properties['program_%s_text_width' % index] = str(max(width - 28, 24))
 		slot_left += width
 	# Eight quarter-hour cells form a shared two-hour horizon across channels.
 	# Round shared boundaries once, so adjacent programs never overlap.
@@ -945,17 +928,17 @@ def _channel_item(handle, channel, start_time, fanart, progress_state, prevalida
 	def boundary(instant):
 		return max(0, min(8, int(math.floor((instant - axis_start).total_seconds() / 900.0 + 0.5))))
 	for tick in range(4):
-		item.setProperty('guide_tick_%d' % tick, _format_time(axis_start + timedelta(minutes=30*tick)))
+		properties['guide_tick_%d' % tick] = _format_time(axis_start + timedelta(minutes=30*tick))
 	for entry in timeline:
 		left, right = boundary(entry['start']), boundary(entry['end'])
 		if right > left:
-			item.setProperty('guide_block_%d' % left, str(right-left))
-			item.setProperty('guide_text_%d' % left, '%s  %s' % (_format_time(entry['start']), entry['program']['title']))
+			properties['guide_block_%d' % left] = str(right-left)
+			properties['guide_text_%d' % left] = _listing_title(entry['program'])
 	# play_channel starts its own player. Leave the action non-playable so Kodi
 	# runs it directly instead of queuing it as an unresolved playlist item.
 	tmdb_id = current_program.get('tmdb_id')
 	if tmdb_id and current_program.get('media_type') in ('tvshow', 'movie'):
-		item.setProperty('tmdb_id', str(tmdb_id))
+		properties['tmdb_id'] = str(tmdb_id)
 		info.setUniqueIDs({'tmdb': str(tmdb_id)})
 	# Keep the channel action stable across time-slot changes. The playback
 	# route resolves the current scheduled program from the validated snapshot.
@@ -966,28 +949,12 @@ def _channel_item(handle, channel, start_time, fanart, progress_state, prevalida
 	}
 	from indexers.guide_catalog import exact_key
 	url_params['guide_slot'] = current_program.get('_rotation_slot', '')
-	url_params['guide_expected'] = exact_key(current_program) or ''
+	url_params['guide_expected'] = exact_key(current_program, context=source_context) or ''
 	url = kodi_utils.build_url(url_params)
-	if kodi_utils.add_item(handle, url, item, False) is False: return False
+	item.setProperties(properties)
 	progress_state['rows_added'] += 1
 	progress_state['item_build_seconds'] += perf_counter() - item_started
-	return validated_programs
-
-def refresh_snapshot_for_key(cache_key, monitor=None, force=False):
-	with operation('snapshot') as writer:
-		if writer is None: return False
-		return _refresh_snapshot_for_key(cache_key, monitor, force)
-
-
-def _refresh_snapshot_for_key(cache_key, monitor=None, force=False):
-	# Same incremental producer and existing writer lock as startup preparation.
-	from caches.main_cache import main_cache
-	snapshot = main_cache.get(cache_key)
-	if not isinstance(snapshot, dict): return False
-	if not force and snapshot.get('refresh_after', 0) > time(): return False
-	return _prewarm_snapshot(monitor, day_offset=snapshot.get('day_offset', 0))
-
-
+	return url, item, False
 
 def retire_guide_probe_misses():
 	"""Discard empty searches left by older preloads once; preserve playable results."""
@@ -1022,6 +989,9 @@ def _prewarm_snapshot(monitor=None, player=None, day_offset=0, force_retry=False
 	from caches.main_cache import main_cache
 	from indexers.guide_catalog import candidates, catalog_jobs
 	from apis import tmdb_api
+	def paused():
+		return ((monitor and monitor.abortRequested()) or (player and player.isPlayingVideo())
+				or kodi_utils.get_property('fenlight.tvguide_tuning') == 'true')
 	day_offset = _guide_day_offset({'day_offset': day_offset})
 	channels = _channels(datetime.now()+timedelta(days=day_offset))
 	if not channels: return True
@@ -1038,30 +1008,31 @@ def _prewarm_snapshot(monitor=None, player=None, day_offset=0, force_retry=False
 	programs = _populated_channels(snapshot,channels)
 	states = snapshot.get('catalog_states',{})
 	now = time()
+	if snapshot.get('complete') and not force_retry and snapshot.get('refresh_after', 0) > now:
+		from indexers.guide_view import cache_key as view_key, read
+		day = datetime.now() + timedelta(days=day_offset)
+		view = read(main_cache, view_key(cache_key, day), channels, day)
+		if view and view.get('prepared') == len(channels) and not any(main_cache.get('guide_schedule_dirty_'+c['id']) for c in channels):
+			return True
 	# Prepare missing requested days from cached metadata, including after an
 	# upgrade. Source resolution remains in the existing tune-on-click path.
 	from indexers.guide_rotation import schedule
-	prepared_cached = False
 	for channel in channels:
-		if (monitor and monitor.abortRequested()) or (player and player.isPlayingVideo()): return False
+		if paused(): return False
 		cid=channel['id']
 		if not programs.get(cid): continue
 		try:
 			day = datetime.now()+timedelta(days=day_offset)
 			if (main_cache.get('guide_schedule_dirty_'+cid)
 					or len(schedule(programs[cid],channel,day,9,main_cache,cache_only=True)) < 9):
-				prepared = schedule(programs[cid],channel,day,9,main_cache)
-				prepared_cached = bool(prepared) or prepared_cached
+				schedule(programs[cid],channel,day,9,main_cache)
 				main_cache.set('guide_schedule_dirty_'+cid,False,expiration=1)
-				kodi_utils.set_property('fenlight.tvguide_catalog_generation',str(time()))
 		except Exception as exc:
 			kodi_utils.logger('TV Guide Prepare', 'channel=%s schedule_error=%s' % (cid,type(exc).__name__))
-	# Return prepared rows to the service before a slow metadata request.
-	# The same worker resumes expansion on its next pass.
-	_publish_guide_view(main_cache, cache_key, channels, programs, states, day_offset)
-	if prepared_cached and not force_retry:
-		return bool(snapshot.get('complete') and snapshot.get('refresh_after', 0) > now)
-	if snapshot.get('complete') and not force_retry and snapshot.get('refresh_after',0)>now: return True
+	if paused(): return False
+	if snapshot.get('complete') and not force_retry and snapshot.get('refresh_after',0)>now:
+		_publish_guide_view(main_cache, cache_key, channels, programs, states, day_offset)
+		return True
 	if force_retry and force_retry in states:
 		# Retrying one channel must not restart every other channel's catalog.
 		states[force_retry].update(cursor=0,complete=False)
@@ -1071,7 +1042,7 @@ def _prewarm_snapshot(monitor=None, player=None, day_offset=0, force_retry=False
 	def percent(): return min(100,int(100*sum(min(st.get('cursor',0),st.get('total',0)) for st in states.values())/max(1,total)))
 	start = int(snapshot.get('next_channel',0))%len(channels)
 	deadline = perf_counter()+20
-	dialog = kodi_utils.kodi_progress_background()
+	next_channel = start
 	processed=0
 	def save(next_channel):
 		complete = all(states.get(c['id'],{}).get('complete') for c in channels)
@@ -1081,83 +1052,72 @@ def _prewarm_snapshot(monitor=None, player=None, day_offset=0, force_retry=False
 			updated_at=int(time()),missing_retry_after=0,refresh_after=int(time())+(21600 if complete else 10))
 		main_cache.set(cache_key,snapshot,expiration=SNAPSHOT_CACHE_HOURS)
 		return complete
-	try:
-		dialog.create('Preparing TV Guide','Updating channel catalogs')
-		for offset in range(len(channels)):
-			index=(start+offset)%len(channels);channel=channels[index];cid=channel['id']
-			if (monitor and monitor.abortRequested()) or (player and player.isPlayingVideo()): break
-			state=states.setdefault(cid,{'cursor':0,'total':len(catalog_jobs(channel)),'complete':False})
-			if state.get('complete'): continue
-			kodi_utils.set_property('fenlight.tvguide_preparing_channel',channel['name'])
-			kodi_utils.set_property('fenlight.tvguide_preparing_percent',str(percent()))
-			dialog.update(percent(),'Preparing TV Guide',channel['name'])
-			try:
-				if channel.get('editorial_catalog'):
-					rows=candidates(channel,tmdb_api,_program_record,kodi_utils.get_icon(channel['icon']),state=state,limit=1,previous=programs.get(cid,()))
-				else:
-					rows=_channel_programs(channel,favourites)
-					state.update(cursor=1,total=1,complete=True)
-				if rows:
-					had_programs = bool(programs.get(cid))
-					programs[cid]=rows
-					# Save the catalog even if independent schedule construction fails.
-					try:
-						prepared = schedule(rows,channel,datetime.now()+timedelta(days=day_offset),72,main_cache)
-						if prepared and not had_programs:
-							kodi_utils.set_property('fenlight.tvguide_catalog_generation',str(time()))
-					except Exception as schedule_error:
-						kodi_utils.logger('TV Guide Prepare','channel=%s schedule_error=%s' % (cid,type(schedule_error).__name__))
-				state['reason']='catalog ready; sources checked when tuning' if rows else 'no matching aired metadata yet'
-				state['checked_at']=int(time())
-			except InterruptedError: break
-			except Exception as exc:
-				# Log function/line only: no provider URLs, tokens or local values.
-				import traceback
-				frames=traceback.extract_tb(exc.__traceback__)
-				location=frames[-1] if frames else None
-				state['reason']='catalog error: '+type(exc).__name__
-				state['cursor']=min(state.get('total',1),state.get('cursor',0)+1)
-				state['complete']=state['cursor']>=state.get('total',1)
-				kodi_utils.logger('TV Guide Prepare','channel=%s error=%s at=%s:%s' % (cid,type(exc).__name__,location.name if location else '?',location.lineno if location else 0))
-			processed+=1
-			complete=save((index+1)%len(channels))
-			dialog.update(percent(),'Preparing TV Guide',channel['name'])
-			kodi_utils.set_property('fenlight.tvguide_preparing_percent',str(percent()))
-			if perf_counter()>=deadline: break
-		complete=save(snapshot.get('next_channel',start))
-		_publish_guide_view(main_cache, cache_key, channels, programs, states, day_offset)
-		if complete: dialog.update(100,'TV Guide','Catalog pass finished')
-		kodi_utils.logger('TV Guide Prepare','channels=%d processed=%d catalogs=%d percent=%d complete=%s source_probes=0' % (len(channels),processed,len(programs),percent(),complete))
-		return complete
-	finally:
-		kodi_utils.clear_property('fenlight.tvguide_preparing_percent')
-		kodi_utils.clear_property('fenlight.tvguide_preparing_channel')
-		dialog.close()
-
+	for offset in range(len(channels)):
+		index=(start+offset)%len(channels);channel=channels[index];cid=channel['id']
+		if paused(): break
+		state=states.setdefault(cid,{'cursor':0,'total':len(catalog_jobs(channel)),'complete':False})
+		if state.get('complete'): continue
+		try:
+			if channel.get('editorial_catalog'):
+				rows=candidates(channel,tmdb_api,_program_record,kodi_utils.get_icon(channel['icon']),state=state,limit=1,previous=programs.get(cid,()))
+			else:
+				rows=_channel_programs(channel,favourites)
+				state.update(cursor=1,total=1,complete=True)
+			if rows:
+				programs[cid]=rows
+				# Save the catalog even if independent schedule construction fails.
+				try:
+					if paused():
+						break
+					schedule(rows,channel,datetime.now()+timedelta(days=day_offset),9,main_cache)
+				except Exception as schedule_error:
+					kodi_utils.logger('TV Guide Prepare','channel=%s schedule_error=%s' % (cid,type(schedule_error).__name__))
+			state['reason']='catalog ready; sources checked when tuning' if rows else 'no matching aired metadata yet'
+			state['checked_at']=int(time())
+		except InterruptedError: break
+		except Exception as exc:
+			# Log function/line only: no provider URLs, tokens or local values.
+			import traceback
+			frames=traceback.extract_tb(exc.__traceback__)
+			location=frames[-1] if frames else None
+			state['reason']='catalog error: '+type(exc).__name__
+			state['cursor']=min(state.get('total',1),state.get('cursor',0)+1)
+			state['complete']=state['cursor']>=state.get('total',1)
+			kodi_utils.logger('TV Guide Prepare','channel=%s error=%s at=%s:%s' % (cid,type(exc).__name__,location.name if location else '?',location.lineno if location else 0))
+		processed+=1
+		next_channel=(index+1)%len(channels)
+		if perf_counter()>=deadline: break
+	complete=save(next_channel)
+	if paused():
+		return False
+	_publish_guide_view(main_cache, cache_key, channels, programs, states, day_offset)
+	kodi_utils.logger('TV Guide Prepare','channels=%d processed=%d catalogs=%d percent=%d complete=%s source_probes=0' % (len(channels),processed,len(programs),percent(),complete))
+	return complete
 
 
 def refresh_visible_guide(params=None):
 	folder = urlparse(kodi_utils.folder_path())
 	if (folder.netloc != 'plugin.video.pirate' or parse_qs(folder.query).get('mode') != ['tvguide.main']
 			or not kodi_utils.get_visibility('Window.IsActive(Videos)')
-			or kodi_utils.get_visibility('Container.IsUpdating')
+			or kodi_utils.get_visibility('Player.HasMedia | Container.IsUpdating')
 			or kodi_utils.get_visibility('Window.IsModalDialogTopmost')
 			or kodi_utils.get_property('fenlight.tvguide_tuning') == 'true'
 			or kodi_utils.get_property('fenlight.tvguide_loading')):
 		return False
 	from caches.main_cache import main_cache
-	from indexers.guide_view import cache_key as view_key, read as read_view
+	from indexers.guide_view import cache_key as view_key, read as read_view, display_revision
 	day_offset = _guide_day_offset({'day_offset': parse_qs(folder.query).get('day_offset', ['0'])[0]})
 	now = datetime.now() + timedelta(days=day_offset)
 	channels = _channels(now)
 	favourites = _get_kodi_favourites() if any(c['id'] == 'favorites' for c in channels) else []
 	key = view_key(_guide_snapshot_cache_key(channels, favourites), now)
 	view = read_view(main_cache, key, channels, now)
-	waiting = kodi_utils.get_infolabel('Container(58).ListItem.Property(guide_waiting)')
-	if not view or view.get('state') == 'loading':
+	if not view or (view.get('state') == 'ready' and set(view.get('missing', ())) - set(view.get('unavailable', ()))):
 		kodi_utils.set_property('fenlight.tvguide_prepare_day', str(day_offset))
-		if waiting: return False
-	elif view.get('state') == 'failed' and waiting == 'failed':
+	retry = parse_qs(folder.query).get('retry_channel')
+	if not retry and display_revision(key, view, now) == kodi_utils.get_property('fenlight.tvguide_display_revision'):
+		return False
+	if urlparse(kodi_utils.folder_path()) != folder or not kodi_utils.get_visibility('Window.IsActive(Videos)') or kodi_utils.get_visibility('Player.HasMedia | Window.IsModalDialogTopmost'):
 		return False
 	# A retry is a one-shot request. Reopening its original URL would enqueue
 	# the same retry again and hide the newly prepared listing indefinitely.
@@ -1168,59 +1128,29 @@ def refresh_visible_guide(params=None):
 	return True
 
 
-def _guide_view_progress(view, channels):
-	total = max(len(channels), 1)
-	prepared = int(view.get('prepared', 0))
-	kodi_utils.set_property('fenlight.tvguide_view_percent', str(min(100, prepared * 100 // total)))
-	kodi_utils.set_property('fenlight.tvguide_view_detail', '%d of %d channels ready' % (prepared, total))
-
-
 def _publish_guide_view(cache, snapshot_key, channels, programs, states, day_offset):
 	from indexers.guide_view import cache_key as view_key, publish
 	now = datetime.now() + timedelta(days=day_offset)
 	key = view_key(snapshot_key, now)
-	previous = cache.get(key) or {}
-	view = publish(cache, key, channels, programs, states, now)
-	if (view.get('state'), view.get('prepared'), view.get('valid_until')) != (previous.get('state'), previous.get('prepared'), previous.get('valid_until')):
-		kodi_utils.set_property('fenlight.tvguide_catalog_generation', str(time()))
-	if kodi_utils.get_property('fenlight.tvguide_view_key') == key:
-		_guide_view_progress(view, channels)
-	return view
-
-
-def _add_guide_loading_item(handle, day_offset, view, channels):
-	item = kodi_utils.make_listitem()
-	failed = view.get('state') == 'failed'
-	item.setLabel('Retry channel preparation' if failed else 'Loading TV Guide')
-	item.setProperty('guide_waiting', 'failed' if failed else 'loading')
-	if failed:
-		names = [c['name'] for c in channels if c['id'] in view.get('missing', [])]
-		item.setProperty('guide_error', 'Could not prepare: ' + ', '.join(names))
-		params = {'mode': 'tvguide.main', 'day_offset': str(day_offset), 'retry_channel': (view.get('missing') or ['all'])[0]}
-	else:
-		params = {'mode': 'tvguide.refresh'}
-	# A single lightweight row retains native Back navigation while the skin
-	# displays the loading page. There are no partially selectable channels.
-	return kodi_utils.add_item(handle, kodi_utils.build_url(params), item, failed)
+	return publish(cache, key, channels, programs, states, now)
 
 
 def main(params=None):
 	from uuid import uuid4
 	token = uuid4().hex
-	kodi_utils.set_property('fenlight.tvguide_load_percent', '0')
+	kodi_utils.set_property('fenlight.tvguide_row_percent', '0')
+	kodi_utils.set_property('fenlight.tvguide_row_range', '0,0')
 	kodi_utils.set_property('fenlight.tvguide_loading', token)
 	try:
 		# Directory invocations only read the compact prepared listing.
 		loaded = _build_directory(params, False, token)
 		if loaded and kodi_utils.get_property('fenlight.tvguide_loading') == token:
-			kodi_utils.set_property('fenlight.tvguide_load_percent', '100')
 			# Keep the loading panel until Kodi has selected the guide container.
 			if kodi_utils.current_skin() == 'skin.pirate': _set_guide_view()
 	finally:
 		owns_view = kodi_utils.get_property('fenlight.tvguide_loading') == token
 		if owns_view:
 			kodi_utils.clear_property('fenlight.tvguide_loading')
-			kodi_utils.clear_property('fenlight.tvguide_load_channel')
 
 
 def _build_directory(params, can_write, token):
@@ -1244,39 +1174,50 @@ def _build_directory(params, can_write, token):
 	progress_state = _new_progress_state(len(channels) * 4)
 	try:
 		from caches.main_cache import main_cache
-		from indexers.guide_view import cache_key as view_key, read as read_view
+		from indexers.guide_view import cache_key as view_key, read as read_view, display_revision
+		from indexers.guide_catalog import source_context
 		cache_key_started = perf_counter()
+		context = source_context()
 		cache_key = _guide_snapshot_cache_key(channels, favourites)
-		key = view_key(cache_key, start_time)
+		key = view_key(cache_key, start_time, context)
 		progress_state['snapshot_key_seconds'] = perf_counter() - cache_key_started
 		kodi_utils.set_property(SNAPSHOT_KEY_PROPERTY, cache_key)
-		kodi_utils.set_property('fenlight.tvguide_view_key', key)
 		cache_started = perf_counter()
 		view = read_view(main_cache, key, channels, start_time)
 		progress_state['snapshot_read_seconds'] = perf_counter() - cache_started
 		if (params or {}).get('retry_channel'):
 			kodi_utils.set_property('fenlight.tvguide_prepare_retry', str(params['retry_channel']))
-			view = None
-		if not view or view.get('state') != 'ready':
+		if not view or set(view.get('missing', ())) - set(view.get('unavailable', ())) or (params or {}).get('retry_channel'):
 			kodi_utils.set_property('fenlight.tvguide_prepare_day', str(day_offset))
-			kodi_utils.set_property('fenlight.tvguide_refresh_when_ready', 'true')
-			_guide_view_progress(view or {}, channels)
-			if _add_guide_loading_item(handle, day_offset, view or {}, channels) is False:
-				kodi_utils.end_directory(handle, cacheToDisc=False, succeeded=False)
-				return False
-			progress_state['rows_added'] = 1
-			progress_state['pending_rows'] = 1
-		else:
-			progress_state['snapshot_hit'] = True
-			for channel in channels:
-				slots = view['rows'][channel['id']]
-				result = _channel_item(handle, channel, start_time, fanart, progress_state,
-					[row['program'] for row in slots], favourites, day_offset, schedule_rows=slots)
-				if result is False:
-					kodi_utils.end_directory(handle, cacheToDisc=False, succeeded=False)
-					return False
+		progress_state['snapshot_hit'] = bool(view and view.get('rows'))
+		items = []
+		pending = set(c['id'] for c in channels) - set((view or {}).get('rows', {})) - set((view or {}).get('unavailable', ()))
+		ready_percent = 100 * len((view or {}).get('rows', {})) // max(1, len(channels))
+		for index, channel in enumerate(channels, 1):
+			cid = channel['id']
+			slots = (view or {}).get('rows', {}).get(cid)
+			if slots:
+				result = _channel_item(channel, start_time, fanart, progress_state,
+					[row['program'] for row in slots], favourites, day_offset, schedule_rows=slots, source_context=context)
+			else:
+				preparing = cid not in (view or {}).get('unavailable', ())
+				result = _pending_channel_item(channel, start_time, day_offset, progress_state, preparing)
+			if result:
+				if pending:
+					result[1].setProperty('guide_listings_percent', str(ready_percent))
+				items.append(result)
+			if kodi_utils.get_property('fenlight.tvguide_loading') == token:
+				percent = str(100 * index // len(channels))
+				kodi_utils.set_property('fenlight.tvguide_row_range', '0,' + percent)
+				kodi_utils.set_property('fenlight.tvguide_row_percent', percent)
+		from xbmcplugin import addDirectoryItems
+		if not addDirectoryItems(handle, items, len(items)):
+			kodi_utils.end_directory(handle, cacheToDisc=False, succeeded=False)
+			return False
 		kodi_utils.set_content(handle, 'files')
 		kodi_utils.set_category(handle, 'TV Guide')
+		if kodi_utils.get_property('fenlight.tvguide_loading') == token:
+			kodi_utils.set_property('fenlight.tvguide_display_revision', display_revision(key, view, start_time))
 		kodi_utils.end_directory(handle, cacheToDisc=False)
 		return True
 	finally:
@@ -1342,6 +1283,8 @@ def _set_view_for_mode(mode, view_id):
 			item_count = int(kodi_utils.get_infolabel('Container.NumItems') or '0')
 		except (TypeError, ValueError):
 			item_count = 0
+		if current and item_count > 0 and kodi_utils.get_visibility('Control.IsVisible(%s)' % view_id):
+			return True
 		if current and item_count > 0:
 			ready_checks += 1
 			if ready_checks >= 2:
@@ -1382,26 +1325,31 @@ def channel(params):
 		_set_catalog_view()
 
 
-def _scheduled_program_for_channel(channel_id, day_offset=0):
+def _scheduled_program_for_channel(channel_id, day_offset=0, after=None, lineup=None):
 	"""Resolve the selected channel's on-now item from its validated snapshot."""
 	day_offset = _guide_day_offset({'day_offset': day_offset})
-	start_time = (datetime.now() + timedelta(days=day_offset)).replace(second=0, microsecond=0)
+	start_time = datetime.now() + timedelta(days=day_offset)
+	if after is not None:
+		start_time = max(start_time, after)
 	channels = _channels(start_time)
 	channel = next((item for item in channels if item.get('id') == channel_id), None)
 	if not channel:
 		return None
 	favourites = _get_kodi_favourites() if any(item.get('id') == 'favorites' for item in channels) else []
-	programs = []
-	try:
-		from caches.main_cache import main_cache
-		cache_key = _guide_snapshot_cache_key(channels, favourites)
-		snapshot = main_cache.get(cache_key)
-		if isinstance(snapshot, dict) and snapshot.get('schema') == SNAPSHOT_SCHEMA:
-			cached = snapshot.get('programs')
-			if isinstance(cached, dict):
-				programs = cached.get(channel_id) or []
-	except Exception as exc:
-		kodi_utils.logger('TV Guide', 'Playback snapshot unavailable: %s' % str(exc))
+	# A tuned channel can outlive the six-hour metadata cache. Keep only its
+	# own catalog for this session, including when the lineup crosses midnight.
+	programs = lineup.get('programs') if lineup and lineup.get('channel') == channel else None
+	if not programs:
+		try:
+			from caches.main_cache import main_cache
+			cache_key = _guide_snapshot_cache_key(channels, favourites)
+			snapshot = main_cache.get(cache_key)
+			if isinstance(snapshot, dict) and snapshot.get('schema') == SNAPSHOT_SCHEMA:
+				programs = snapshot.get('programs', {}).get(channel_id)
+				if programs and lineup is not None:
+					lineup.update(channel=channel, programs=programs)
+		except Exception as exc:
+			kodi_utils.logger('TV Guide', 'Playback snapshot unavailable: %s' % str(exc))
 
 	if not programs:
 		kodi_utils.set_property('fenlight.tvguide_prepare_day', str(day_offset))
@@ -1410,9 +1358,14 @@ def _scheduled_program_for_channel(channel_id, day_offset=0):
 		return None
 
 	schedule = _schedule_for_time(programs, channel, start_time, count=1)
+	if not schedule and after is not None:
+		# The background preparer pauses during playback. At midnight a new
+		# day may need to be built from this channel's existing catalog.
+		with operation('snapshot') as writer:
+			schedule = _schedule_for_time(programs, channel, start_time, count=1, prepare=writer is not None)
 	if not schedule:
 		return None
-	program = dict(schedule[0]['program'])
+	program = dict(schedule[0]['program'], _guide_slot_end=schedule[0]['end'])
 
 	if day_offset == 0:
 		elapsed = int(max((start_time - schedule[0]['start']).total_seconds(), 0))
@@ -1433,15 +1386,30 @@ def _clear_guide_playback_logo():
 
 def play_channel(params):
 	from indexers.tv_guide_trace import event
-	with tuning_request() as acquired:
-		if acquired:
-			event('handler enter')
-			try:
-				return _play_channel(params)
-			finally:
-				event('handler returning')
-				if kodi_utils.get_visibility('System.GetBool(debug.showloginfo)'):
-					_log_remaining_workers()
+	from uuid import uuid4
+	session = uuid4().hex
+	session_key = 'fenlight.tvguide_channel_session'
+	after, lineup = None, {}
+	monitor = kodi_utils.kodi_monitor()
+	try:
+		while not monitor.abortRequested():
+			with tuning_request() as acquired:
+				if not acquired: return
+				if after is None:
+					kodi_utils.set_property(session_key, session)
+				elif kodi_utils.get_property(session_key) != session or kodi_utils.kodi_player().isPlaying():
+					return
+				event('handler enter')
+				end = _play_channel(params, after, lineup)
+				if not isinstance(end, datetime) or (after is not None and end <= after):
+					return
+				after = end
+	finally:
+		if kodi_utils.get_property(session_key) == session:
+			kodi_utils.clear_property(session_key)
+		event('handler returning')
+		if kodi_utils.get_visibility('System.GetBool(debug.showloginfo)'):
+			_log_remaining_workers()
 
 
 def _log_remaining_workers():
@@ -1451,7 +1419,7 @@ def _log_remaining_workers():
 			kodi_utils.logger('TV Guide exit', 'native_thread=%s' % worker.native_id)
 
 
-def _play_channel(params):
+def _play_channel(params, after=None, lineup=None):
 	"""Play the current program: a random aired episode for shows, or the movie."""
 	channel_id = str(params.get('channel') or '')
 	channel = next((item for item in _channels() if item.get('id') == channel_id), None)
@@ -1484,7 +1452,7 @@ def _play_channel(params):
 	guide_join_seconds = 0
 	if not str(tmdb_id).isdigit():
 		program = _scheduled_program_for_channel(
-			params.get('channel', ''), params.get('day_offset', 0),
+			params.get('channel', ''), params.get('day_offset', 0), after, lineup,
 		)
 		if program and str(program.get('favorite_index', '')).isdigit():
 			_clear_guide_playback_logo()
@@ -1520,11 +1488,12 @@ def _play_channel(params):
 				return kodi_utils.notification('Could not load the selected movie.', 4000)
 			playback_key = settings.playback_key()
 			playback_params = {'media_type': 'movie', 'tmdb_id': str(tmdb_id), playback_key: playback_key}
+			if after is not None: playback_params['autoplay'] = 'true'
 			playback_params['tv_guide_channel_logo'] = channel_logo
 			playback_params['_guide_channel'] = channel_id
 			playback_params['_guide_release'] = (program or {}).get('_guide_release', '')
 			if guide_join_seconds: playback_params['tv_guide_join_seconds'] = guide_join_seconds
-			return _play_guide_item(playback_params)
+			return _play_guide_item(playback_params, (program or {}).get('_guide_slot_end'))
 		meta = metadata.tvshow_meta('tmdb_id', tmdb_id, settings.tmdb_api_key(), settings.mpaa_region(), get_datetime())
 		if not meta or meta.get('blank_entry'):
 			_clear_guide_playback_logo()
@@ -1540,21 +1509,21 @@ def _play_channel(params):
 			playback_params['_guide_channel'] = channel_id
 			playback_params['_guide_release'] = (program or {}).get('_guide_release', '')
 			if guide_join_seconds: playback_params['tv_guide_join_seconds'] = guide_join_seconds
-			return _play_guide_item(playback_params)
+			return _play_guide_item(playback_params, (program or {}).get('_guide_slot_end'))
 		from indexers.guide_rotation import episode_params as choose_episode_params
 		playback_params = choose_episode_params(meta, channel_id, (program or {}).get('_rotation_slot'))
 		if not isinstance(playback_params, dict):
 			return kodi_utils.notification('No aired episode is available for this channel.', 4000)
 		playback_params['tv_guide_channel_logo'] = channel_logo
 		if guide_join_seconds: playback_params['tv_guide_join_seconds'] = guide_join_seconds
-		return _play_guide_item(playback_params)
+		return _play_guide_item(playback_params, (program or {}).get('_guide_slot_end'))
 	except Exception:
 		_clear_guide_playback_logo()
 		message = 'Could not play the selected movie.' if media_type == 'movie' else 'Could not play a random episode from this series.'
 		return kodi_utils.notification(message, 4000)
 
 
-def _play_guide_item(params):
+def _play_guide_item(params, slot_end=None):
 	from indexers.tv_guide_player import GuidePlayer, GuideSources
 	class RotationSources(GuideSources):
 		missed = False
@@ -1576,8 +1545,12 @@ def _play_guide_item(params):
 			return super().playback_failed_action()
 	sources = RotationSources()
 	sources.player_class = GuidePlayer
+	if slot_end is not None:
+		params['_guide_scheduled'] = True
 	try:
-		return sources.playback_prep(params)
+		sources.playback_prep(params)
+		if sources.channel_finished and not getattr(sources, 'cancel_all_playback', False):
+			return slot_end
 	finally:
 		# Record only reported outcomes, never a cancellation or an exception.
 		# This runs on the existing invocation after playback_prep has cleaned up;

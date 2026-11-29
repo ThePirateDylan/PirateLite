@@ -32,6 +32,7 @@
     <include file="View_523_BingieMainLandscape.xml" />
 	<include file="View_524_Showcase.xml" />
     <include file="View_526_BingieMainPoster.xml" />
+    <include file="IncludesPirateEpisodeBrowser.xml" />
     <include file="View_525_Bingie_Episodes.xml" />
 	<include file="View_527_Bingie_Seasons.xml" />
 	<include file="View_528_BingieMainSquare.xml" />

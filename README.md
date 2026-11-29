@@ -51,9 +51,9 @@ Kodi with Python 3 add-on support is required. A remote, controller or keyboard 
 3. Name the source **The Pirate Streaming** and select **OK**.
 4. Go to **Settings > System > Add-ons** and enable **Unknown sources**.
 5. Open **Add-ons > Add-on browser > Install from zip file**.
-6. Select **The Pirate Streaming** and install `repository.pirate-1.0.8.zip`.
+6. Select **The Pirate Streaming** and install `repository.pirate-1.0.9.zip`.
 
-Alternatively, [download the repository ZIP](repository.pirate-1.0.8.zip) and install it manually.
+Alternatively, [download the repository ZIP](repository.pirate-1.0.9.zip) and install it manually.
 
 ### Skin
 

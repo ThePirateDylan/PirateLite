@@ -223,37 +223,28 @@ def clear_local_bookmarks():
 	except: pass
 
 def erase_bookmark(media_type, media_id, season='', episode='', refresh='false'):
-	try:
-		watched_indicators = settings.watched_indicators()
-		watched_db = get_database(watched_indicators)
-		if watched_indicators == 1:
-			try:
-				if media_type == 'episode': resume_id = get_bookmarks_episode(str(media_id), season, watched_db)[int(episode)]['resume_id']
-				else: resume_id = get_bookmarks_movie()[str(media_id)]['resume_id']
-				sleep(1000)
-				trakt_progress('clear_progress', media_type, media_id, 0, season, episode, resume_id)
-			except: pass
-		watched_db.execute('DELETE FROM progress where db_type = ? and media_id = ? and season = ? and episode = ?', (media_type, media_id, season, episode))
-		refresh_container(refresh == 'true')
-	except: pass
+	watched_indicators = settings.watched_indicators()
+	watched_db = get_database(watched_indicators)
+	if not _erase_progress(watched_db, watched_indicators, (media_type, media_id, season, episode)):
+		return notification('Could not clear Trakt progress')
+	refresh_container(refresh == 'true')
+
+def _erase_progress(db, watched_indicators, key):
+	where = ' WHERE db_type = ? AND media_id = ? AND season = ? AND episode = ?'
+	if watched_indicators == 1:
+		row = db.execute('SELECT resume_id FROM progress' + where, key).fetchone()
+		if not row: return True
+		if not trakt_progress('clear_progress', key[0], key[1], 0, key[2], key[3], row[0]): return False
+		db.execute('DELETE FROM progress' + where + ' AND resume_id = ?', (*key, row[0]))
+	else: db.execute('DELETE FROM progress' + where, key)
+	return True
 
 def batch_erase_bookmark(watched_indicators, insert_list, action):
-	try:
-		watched_db = get_database(watched_indicators)
-		if action == 'mark_as_watched': modified_list = [(i[0], i[1], i[2], i[3]) for i in insert_list]
-		else: modified_list = insert_list
-		if watched_indicators == 1:
-			def _process():
-				for i in insert_list:
-					try:
-						media_id, season, episode = i[1], i[2], i[3]
-						resume_id = get_bookmarks_episode(str(media_id), season, watched_db)[int(episode)]['resume_id']
-						sleep(1000)
-						trakt_progress('clear_progress', i[0], i[1], 0, i[2], i[3], resume_id)
-					except: pass
-			Thread(target=_process).start()
-		watched_db.executemany('DELETE FROM progress where db_type = ? and media_id = ? and season = ? and episode = ?', modified_list)
-	except: pass
+	db = get_database(watched_indicators)
+	for row in insert_list:
+		if not _erase_progress(db, watched_indicators, row[:4]):
+			notification('Could not clear Trakt progress')
+			break
 
 def set_bookmark(params):
 	try:
@@ -293,32 +284,33 @@ def mark_tvshow(params):
 	try: tvdb_id = int(params.get('tvdb_id', '0'))
 	except: tvdb_id = 0
 	watched_indicators = settings.watched_indicators()
-	progress_backround = kodi_progress_background()
-	progress_backround.create('[B]Please Wait..[/B]', '')
 	if watched_indicators == 1:
 		if not trakt_watched_status_mark(action, 'shows', tmdb_id, tvdb_id): return notification('Error')
 		clear_trakt_collection_watchlist_data('watchlist', 'tvshow')
-	current_date = get_datetime()
-	insert_list = []
-	insert_append = insert_list.append
-	meta = metadata.tvshow_meta('tmdb_id', tmdb_id, settings.tmdb_api_key(), settings.mpaa_region(), get_datetime())
-	season_data = meta['season_data']
-	season_data = [i for i in season_data if i['season_number'] > 0]
-	total = len(season_data)
-	last_played = get_last_played_value(watched_indicators)
-	for count, item in enumerate(season_data, 1):
-		season_number = item['season_number']
-		ep_data = metadata.episodes_meta(season_number, meta)
-		for ep in ep_data:
-			season_number = ep['season']
-			ep_number = ep['episode']
-			display = '%s - S%.2dE%.2d' % (title, int(season_number), int(ep_number))
-			progress_backround.update(int(float(count)/float(total)*100), '[B]Please Wait..[/B]', display)
-			episode_date, premiered = adjust_premiered_date(ep['premiered'], settings.date_offset())
-			if episode_date and current_date < episode_date: continue
-			insert_append(make_batch_insert(action, 'episode', tmdb_id, season_number, ep_number, last_played, title))
-	batch_watched_status_mark(watched_indicators, insert_list, action)
-	progress_backround.close()
+	progress_backround = kodi_progress_background()
+	progress_backround.create('[B]Please Wait..[/B]', '')
+	try:
+		current_date = get_datetime()
+		insert_list = []
+		insert_append = insert_list.append
+		meta = metadata.tvshow_meta('tmdb_id', tmdb_id, settings.tmdb_api_key(), settings.mpaa_region(), get_datetime())
+		season_data = meta['season_data']
+		season_data = [i for i in season_data if i['season_number'] > 0]
+		total = len(season_data)
+		last_played = get_last_played_value(watched_indicators)
+		for count, item in enumerate(season_data, 1):
+			season_number = item['season_number']
+			ep_data = metadata.episodes_meta(season_number, meta)
+			for ep in ep_data:
+				season_number = ep['season']
+				ep_number = ep['episode']
+				display = '%s - S%.2dE%.2d' % (title, int(season_number), int(ep_number))
+				progress_backround.update(int(float(count)/float(total)*100), '[B]Please Wait..[/B]', display)
+				episode_date, premiered = adjust_premiered_date(ep['premiered'], settings.date_offset())
+				if episode_date and current_date < episode_date: continue
+				insert_append(make_batch_insert(action, 'episode', tmdb_id, season_number, ep_number, last_played, title))
+		batch_watched_status_mark(watched_indicators, insert_list, action)
+	finally: progress_backround.close()
 	refresh_container()
 
 def mark_season(params):

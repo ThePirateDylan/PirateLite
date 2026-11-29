@@ -12,7 +12,7 @@ TITLE_HINTS = {'Modern Family': ('2009', 'US'), 'The Office (US)': ('2005', 'US'
                'The Challenge': ('1998', 'US'), 'Jeopardy!': ('1984', 'US')}
 
 VERIFIED = ('verified-source', 'playback-verified')
-ALIASES = {"The Paw Patrol Movie": "PAW Patrol: The Movie", "Pokémon: The First Movie": "Pokémon: The First Movie - Mewtwo Strikes Back", "The Wonder Pets!": "Wonder Pets!", "The Great British Bake Off": "The Great British Baking Show"}
+ALIASES = {"The Paw Patrol Movie": "PAW Patrol: The Movie", "PokÃ©mon: The First Movie": "PokÃ©mon: The First Movie - Mewtwo Strikes Back", "The Wonder Pets!": "Wonder Pets!", "The Great British Bake Off": "The Great British Baking Show"}
 
 
 def canonical(text):
@@ -89,7 +89,11 @@ def exact_key(program, context=None):
 def outcome(program, cache, now=None, context=None):
     key = exact_key(program, context=context)
     record = cache.get(key) if key else None
-    if isinstance(record, dict) and record.get('until', 0) > (time() if now is None else now):
+    return _status(record, time() if now is None else now)
+
+
+def _status(record, now):
+    if isinstance(record, dict) and record.get('until', 0) > now:
         return record['status']
     return 'unverified'
 
@@ -192,17 +196,26 @@ def eligible_pool(programs, cache, verified_only=False, context=None):
     # Settings and the external provider file do not need rereading for every
     # episode in the same schedule build. Do not retain this across requests.
     context = source_context() if context is None else context
+    # Season catalogs can hold hundreds of episodes. Read eligibility from
+    # SQLite in batches instead of opening a connection for every episode.
+    def item_keys(p):
+        if p['media_type'] == 'movie':
+            return [exact_key(p, context)]
+        return [exact_key(dict(p, **ep), context) for ep in p.get('_episodes', ())]
+    keyed = [(p, item_keys(p)) for p in programs]
+    records = cache.get_many(key for _, keys in keyed for key in keys)
+    now = time()
     result = []
-    for p in programs:
+    for p, keys in keyed:
         p = dict(p)
         if p['media_type']=='movie':
-            state = outcome(p,cache,context=context)
+            state = _status(records.get(keys[0]), now)
             if state=='miss' or ((p.get('_hold') or verified_only) and state not in VERIFIED): continue
             p['source_status']=state
         else:
             episodes = []
-            for ep in p.get('_episodes',[]):
-                state = outcome(dict(p,**ep),cache,context=context)
+            for ep, key in zip(p.get('_episodes', ()), keys):
+                state = _status(records.get(key), now)
                 if state=='miss' or ((p.get('_hold') or verified_only) and state not in VERIFIED): continue
                 episodes.append(dict(ep,source_status=state))
             if p.get('_episodes') is not None:
@@ -231,5 +244,5 @@ def assign_episode(program, slot, recent):
     recent.append(identity(ep))
     p={k:v for k,v in program.items() if k!='_episodes'}
     p.update(ep)
-    p['title'] = '%s — S%s E%s%s' % (program['title'],ep['_guide_season'],ep['_guide_episode'], ' · '+ep['episode_title'] if ep.get('episode_title') else '')
+    p['title'] = '%s \u2014 S%s E%s%s' % (program['title'],ep['_guide_season'],ep['_guide_episode'], ' \u00b7 '+ep['episode_title'] if ep.get('episode_title') else '')
     return p

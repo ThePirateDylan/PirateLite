@@ -49,6 +49,12 @@ def extras_items():
 	{'name': 'Videos', 'value': 2062}, {'name': 'More from Year', 'value': 2063}, {'name': 'More from Genres', 'value': 2064}, {'name': 'More from Networks', 'value': 2065},
 	{'name': 'More from Collection', 'value': 2066}]
 
+def pirate_media_menu(media_type, tmdb_id, title, can_mark, can_clear=False, **episode_info):
+	params = dict(episode_info, mode='media_actions_choice', media_type=media_type, tmdb_id=tmdb_id, title=title,
+				can_mark='true' if can_mark else 'false', can_clear='true' if can_clear else 'false')
+	# DialogContextMenu recognises this entry and opens it on the original item.
+	return [('Pirate Media Actions', 'RunPlugin(%s)' % build_url(params))]
+
 def context_menu_items():
 	return [
 	{'name': 'Extras', 'value': 'extras'}, {'name': 'Options', 'value': 'options'}, {'name': 'Play Options', 'value': 'playback_options'},

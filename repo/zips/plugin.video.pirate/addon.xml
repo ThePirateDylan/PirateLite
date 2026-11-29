@@ -1,4 +1,4 @@
-<addon id="plugin.video.pirate" name="The Pirate Streaming" provider-name="The Pirate Dylan" version="2.2.108">
+<addon id="plugin.video.pirate" name="The Pirate Streaming" provider-name="The Pirate Dylan" version="2.2.109">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="script.module.pil" version="1.1.7"/>
@@ -20,6 +20,6 @@
             <icon>pirate-branding-20261125-icon.png</icon>
             <fanart>pirate-branding-20261125-fanart.jpg</fanart>
         </assets>
-        <news>Improved TV Guide loading. The loading screen stays up until every channel has program information, with a retry option if preparation fails. Includes the updated Home, TV Shows and Movies layouts in Pirate Skin 2.2.101.</news>
+        <news>Long-press a movie or episode for source selection, watched status and playback progress. TV Guide channels can load independently. Guide preparation pauses during playback, and scheduled channels request their start position before playback.</news>
     </extension>
 </addon>

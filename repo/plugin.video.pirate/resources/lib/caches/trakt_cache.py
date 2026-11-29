@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 from threading import Thread
-from caches.base_cache import connect_database
+from contextlib import closing, contextmanager
+import os
+from modules.kodi_utils import addon_profile
+from caches.base_cache import connect_database, database
 from modules.kodi_utils import sleep, confirm_dialog, close_all_dialog
 # from modules.kodi_utils import logger
 
@@ -37,21 +40,27 @@ class TraktWatched():
 		dbcon = connect_database('trakt_db')
 		dbcon.execute('INSERT OR REPLACE INTO trakt_data (id, data) VALUES (?, ?)', ('trakt_tvshow_status', repr(insert_dict),))
 
-	def set_bulk_movie_watched(self, insert_list):
-		self._delete('DELETE FROM watched WHERE db_type = ?', ('movie',))
-		self._executemany('INSERT OR IGNORE INTO watched VALUES (?, ?, ?, ?, ?, ?)', insert_list)
+	def set_bulk_movie_watched(self, rows):
+		self._replace_rows('watched', 'movie', rows)
 
-	def set_bulk_tvshow_watched(self, insert_list):
-		self._delete('DELETE FROM watched WHERE db_type = ?', ('episode',))
-		self._executemany('INSERT OR IGNORE INTO watched VALUES (?, ?, ?, ?, ?, ?)', insert_list)
+	def set_bulk_tvshow_watched(self, rows):
+		self._replace_rows('watched', 'episode', rows)
 
-	def set_bulk_movie_progress(self, insert_list):
-		self._delete('DELETE FROM progress WHERE db_type = ?', ('movie',))
-		self._executemany('INSERT OR IGNORE INTO progress VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', insert_list)
+	def set_bulk_movie_progress(self, rows):
+		self._replace_rows('progress', 'movie', rows)
 
-	def set_bulk_tvshow_progress(self, insert_list):
-		self._delete('DELETE FROM progress WHERE db_type = ?', ('episode',))
-		self._executemany('INSERT OR IGNORE INTO progress VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', insert_list)
+	def set_bulk_tvshow_progress(self, rows):
+		self._replace_rows('progress', 'episode', rows)
+
+	def _replace_rows(self, table, media, rows):
+		columns = {'watched': 6, 'progress': 9}[table]
+		dbcon = connect_database('trakt_db')
+		try:
+			with dbcon:
+				dbcon.execute('BEGIN IMMEDIATE')
+				dbcon.execute('DELETE FROM %s WHERE db_type = ?' % table, (media,))
+				dbcon.executemany('INSERT OR IGNORE INTO %s VALUES (%s)' % (table, ','.join(['?'] * columns)), rows)
+		finally: dbcon.close()
 
 	def _executemany(self, command, insert_list):
 		dbcon = connect_database('trakt_db')
@@ -103,17 +112,17 @@ def get_all_lists_custom_sort():
 		return dict([(i['list_id'], {'sort_by': i['sort_by'], 'sort_how': i['sort_how']}) for i in all_cache_data])
 	except: return {}
 
-def reset_activity(latest_activities):
-	string = 'trakt_get_activity'
-	try:
-		dbcon = connect_database('trakt_db')
-		data = dbcon.execute('SELECT data FROM trakt_data WHERE id = ?', (string,)).fetchone()
-		if data: cached_data = eval(data[0])
-		else: cached_data = default_activities()
-		dbcon.execute('DELETE FROM trakt_data WHERE id=?', (string,))
-		trakt_cache.set(string, latest_activities)
-	except: cached_data = default_activities()
-	return cached_data
+@contextmanager
+def sync_lock():
+	# Independent Kodi interpreters can sync on startup, a timer or a bookmark.
+	path = os.path.join(addon_profile(), 'trakt_sync.lock.db')
+	with closing(database.connect(path, timeout=5)) as connection:
+		connection.execute('BEGIN IMMEDIATE')
+		yield
+
+def save_activity(key, latest):
+	with closing(connect_database('trakt_db')) as connection:
+		connection.execute('INSERT OR REPLACE INTO trakt_data (id, data) VALUES (?, ?)', (key, repr(latest)))
 
 def clear_daily_cache():
 	clear_trakt_calendar()

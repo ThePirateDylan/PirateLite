@@ -218,7 +218,9 @@ class Movies:
 			if self.is_external:
 				cm.extend([['refresh', ('[B]Refresh Widgets[/B]', 'RunPlugin(%s)' % self.build_url({'mode': 'refresh_widgets'}))],
 						['reload', ('[B]Reload Widgets[/B]', 'RunPlugin(%s)' % self.build_url({'mode': 'kodi_refresh'}))]])
-			cm = self.context_menu(cm)
+			if kodi_utils.current_skin() == 'skin.pirate':
+				cm = kodi_utils.pirate_media_menu('movie', tmdb_id, title, not playcount and not unaired, progress)
+			else: cm = self.context_menu(cm)
 			info_tag = listitem.getVideoInfoTag(True)
 			info_tag.setMediaType('movie'), info_tag.setTitle(title), info_tag.setOriginalTitle(meta_get('original_title')), info_tag.setGenres(meta_get('genre'))
 			info_tag.setDuration(duration), info_tag.setPlaycount(playcount), info_tag.setPlot(meta_get('plot'))

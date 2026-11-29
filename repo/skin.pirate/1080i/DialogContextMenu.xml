@@ -2,6 +2,8 @@
 <!-- BINGIE -->
 <window>
     <defaultcontrol always="true">1000</defaultcontrol>
+    <!-- Forward only the Pirate media entry. Kodi retains the exact item that opened the menu. -->
+    <onload condition="String.IsEqual(Control.GetLabel(1001),Pirate Media Actions)">SendClick(contextmenu,1001)</onload>
     <controls>
 		
 		<control type="button">
@@ -21,7 +23,10 @@
 			<onclick>back</onclick>
 		</control>
 		
-        <include>DialogContextMenuModern</include>
+        <control type="group">
+            <animation effect="fade" start="100" end="0" time="0" condition="String.IsEqual(Control.GetLabel(1001),Pirate Media Actions)">Conditional</animation>
+            <include>DialogContextMenuModern</include>
+        </control>
 	
 	</controls>
 </window>

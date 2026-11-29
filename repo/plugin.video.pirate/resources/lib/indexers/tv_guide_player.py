@@ -1,6 +1,7 @@
 """Single-owner playback lifecycle for programs launched from the guide."""
 from indexers.tv_guide_trace import event
 from threading import Event
+from time import monotonic
 from uuid import uuid4
 
 from modules import kodi_utils as ku
@@ -9,6 +10,13 @@ from modules.sources import Sources
 
 
 class GuideSources(Sources):
+	channel_finished = False
+
+	def get_playback_percent(self):
+		if self.params.get('_guide_scheduled'):
+			return 0.0
+		return super().get_playback_percent()
+
 	def playback_prep(self, *args, **kwargs):
 		# One visual request covers scraping, resolution and the scheduled join.
 		# Recursive rescrapes retain the outer request and its cleanup ownership.
@@ -71,6 +79,7 @@ class GuidePlayer(FenLightPlayer):
 		self._signal = None
 		self._ended = Event()
 		self._failed = False
+		self._natural_end = False
 		self._closed = True
 		self._stop_sent = False
 		self._owner = uuid4().hex
@@ -89,6 +98,12 @@ class GuidePlayer(FenLightPlayer):
 		try:
 			return super().run(url, obj)
 		finally:
+			# Native EOF is delivered after the decoder and video window shut down.
+			# Keep the callback receiver alive while Kodi finishes that teardown.
+			if getattr(self, 'playback_successful', False) and not self.isPlayingVideo():
+				self._wait_for_terminal_event()
+			obj.channel_finished = bool(self._natural_end and not self._failed and
+				not self._stop_sent and self._owns_session() and getattr(self, 'playback_successful', False))
 			if self._signal: self._signal.close()
 			event('player cleanup begin owner=' + self._owner)
 			self._closed = True
@@ -99,6 +114,15 @@ class GuidePlayer(FenLightPlayer):
 			self.sources_object = None
 			event('player cleanup complete')
 
+	def _wait_for_terminal_event(self):
+		monitor = ku.kodi_monitor()
+		deadline = monotonic() + 10
+		while not self._ended.is_set() and self._owns_session() and not self._stop_sent:
+			if self.isPlayingVideo() or monitor.waitForAbort(0.1): break
+			if monotonic() >= deadline:
+				event('timed out awaiting terminal callback')
+				break
+
 	def _owns_session(self):
 		return ku.get_property(self.owner_key) == self._owner
 
@@ -107,12 +131,16 @@ class GuidePlayer(FenLightPlayer):
 			super().clear_playback_properties()
 
 	def onPlayBackStopped(self):
-		if self._closed: return
+		if self._closed or self._ended.is_set(): return
+		self._natural_end = False
 		self._ended.set()
 		event('stop callback')
 
 	def onPlayBackEnded(self):
-		if not self._closed: self._ended.set()
+		if not self._closed and not self._ended.is_set():
+			self._natural_end = True
+			self._ended.set()
+			event('natural end callback')
 
 	def onPlayBackError(self):
 		if self._closed: return
@@ -149,6 +177,10 @@ class GuidePlayer(FenLightPlayer):
 		pass
 
 	def monitor(self):
+		if self.sources_object.params.get('_guide_scheduled'):
+			self.sources_object.autoplay_nextep = False
+			self.sources_object.autoscrape_nextep = False
+			self.sources_object.random_continual = False
 		event('monitor enter')
 		try:
 			return super().monitor()
@@ -189,6 +221,17 @@ class GuidePlayer(FenLightPlayer):
 				self.run_media_progress(function, params)
 			finally:
 				event('progress update returned')
+
+	def set_resume_point(self, item):
+		offset = self.tv_guide_join_seconds
+		if not offset:
+			return super().set_resume_point(item)
+		# Start the decoder at the scheduled position. If the source cannot
+		# seek, let it play continuously instead of jumping after audio starts.
+		from indexers.tv_guide import safe_guide_join_target
+		if safe_guide_join_target(offset, self.meta_get('duration'), seek_enabled=True) is not None:
+			item.setProperty('StartOffset', str(offset))
+		self.tv_guide_join_seconds = 0
 
 	def make_listing(self):
 		item = super().make_listing()

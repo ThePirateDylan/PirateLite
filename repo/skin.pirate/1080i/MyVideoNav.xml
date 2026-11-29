@@ -36,9 +36,11 @@
         <include>allViews</include>
         <!--Sub Menu-->
         <control type="group">
+			<visible>!Control.IsVisible(525) + !Control.IsVisible(527) + !Control.IsVisible(58) + !String.Contains(Container.FolderPath,mode=tvguide.main)</visible>
 			<include>SideBladeModern</include>
             <!--Grouplist 9000-->
             <control type="grouplist" id="9000">
+                <visible>!String.Contains(Container.FolderPath,mode=tvguide.main)</visible>
                 <posx>21</posx>
                 <posy>180</posy>
                 <width>458</width>

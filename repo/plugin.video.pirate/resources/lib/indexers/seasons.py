@@ -60,10 +60,14 @@ def build_season_list(params):
 				if is_external:
 					cm.extend([['refresh', ('[B]Refresh Widgets[/B]', 'RunPlugin(%s)' % build_url({'mode': 'refresh_widgets'}))],
 							['reload', ('[B]Reload Widgets[/B]', 'RunPlugin(%s)' % build_url({'mode': 'kodi_refresh'}))]])
-				if custom_cm_menu:
-					try: cm = sorted([i for i in cm if i[0] in cm_sort_order], key=lambda k: cm_sort_order[k[0]])
-					except: pass
-				cm = [i[1] for i in cm]
+				if kodi_utils.current_skin() == 'skin.pirate':
+					cm = kodi_utils.pirate_media_menu('season', tmdb_id, show_title, not playcount and not unaired and not season_special,
+							tvdb_id=tvdb_id, season=season_number)
+				else:
+					if custom_cm_menu:
+						try: cm = sorted([i for i in cm if i[0] in cm_sort_order], key=lambda k: cm_sort_order[k[0]])
+						except: pass
+					cm = [i[1] for i in cm]
 				info_tag = listitem.getVideoInfoTag(True)
 				info_tag.setMediaType('season'), info_tag.setTitle(title), info_tag.setOriginalTitle(orig_title), info_tag.setTvShowTitle(show_title), info_tag.setIMDBNumber(imdb_id)
 				info_tag.setSeason(season_number), info_tag.setPlot(plot), info_tag.setDuration(episode_run_time), info_tag.setPlaycount(playcount), info_tag.setGenres(genre)

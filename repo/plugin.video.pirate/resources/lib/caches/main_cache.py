@@ -6,6 +6,25 @@ class MainCache(BaseCache):
 	def __init__(self):
 		BaseCache.__init__(self, 'maincache_db', 'maincache')
 
+	def get_many(self, keys):
+		"""Read live entries for a batch using one connection."""
+		from ast import literal_eval
+		keys = list(set(keys))
+		records = {}
+		if not keys: return records
+		db = self.manual_connect('maincache_db')
+		try:
+			for start in range(0, len(keys), 400):
+				batch = keys[start:start + 400]
+				params = ','.join('?' for key in batch)
+				query = 'SELECT id, data FROM maincache WHERE expires > ? AND id IN (%s)' % params
+				for key, data in db.execute(query, [get_timestamp()] + batch):
+					try: records[key] = literal_eval(data)
+					except (SyntaxError, ValueError): continue
+		finally:
+			db.close()
+		return records
+
 	def delete_all(self):
 		try:
 			dbcon = self.manual_connect('maincache_db')

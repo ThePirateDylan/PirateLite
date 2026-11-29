@@ -101,6 +101,34 @@ class Select(BaseDialog):
 		self.setProperty('heading', self.heading)
 		self.setProperty('narrow_window', self.narrow_window)
 
+class MediaActions(BaseDialog):
+	def __init__(self, *args, title, playable, can_mark, can_clear, can_unfollow=False):
+		super().__init__(*args, needs_player=False)
+		self.setProperty('media_title', title)
+		self.setProperty('can_unfollow', 'true' if can_unfollow else 'false')
+		self.actions = {21: ('clear_and_rescrape', playable), 22: ('scrape_with_filters_ignored', playable),
+						23: ('mark', can_mark), 24: ('clear', can_clear), 25: ('unfollow', can_unfollow)}
+		self.choice = None
+
+	def onInit(self):
+		for control, (_, enabled) in self.actions.items():
+			self.getControl(control).setEnabled(enabled)
+		first = next((control for control, (_, enabled) in self.actions.items() if enabled), None)
+		if first is not None: self.setFocusId(first)
+
+	def onClick(self, controlID):
+		action, enabled = self.actions.get(controlID, (None, False))
+		if enabled:
+			self.choice = action
+			self.close()
+
+	def onAction(self, action):
+		if action in self.closing_actions or action in self.context_actions: self.close()
+
+	def run(self):
+		self.doModal()
+		return self.choice
+
 class Confirm(BaseDialog):
 	def __init__(self, *args, **kwargs):
 		BaseDialog.__init__(self, *args)

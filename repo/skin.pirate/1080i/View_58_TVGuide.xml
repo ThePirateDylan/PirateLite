@@ -5,94 +5,74 @@
       <visible>Control.IsVisible(58) + String.Contains(Container.FolderPath,mode=tvguide.main)</visible>
       <include>animation_view_change</include>
       <control type="image">
-        <left>35</left>
-        <top>35</top>
-        <width>1850</width>
-        <height>985</height>
-        <texture>diffuse/panel2.png</texture>
-        <colordiffuse>PirateNavy</colordiffuse>
+        <include>FullscreenDimensions</include>
+        <texture colordiffuse="PirateNavy">colors/color_white.png</texture>
+      </control>
+      <control type="image">
+        <left>40</left>
+        <top>24</top>
+        <width>1838</width>
+        <height>202</height>
+        <texture>pirate-depth/spotlight-well.png</texture>
+      </control>
+      <control type="image">
+        <left>70</left>
+        <top>47</top>
+        <width>300</width>
+        <height>150</height>
+        <aspectratio>keep</aspectratio>
+        <texture>branding/thepirate-logo.png</texture>
       </control>
       <control type="label">
-        <left>75</left>
-        <top>52</top>
-        <width>880</width>
-        <height>55</height>
+        <left>420</left>
+        <top>40</top>
+        <width>650</width>
+        <height>65</height>
         <font>Bold45</font>
         <textcolor>PirateText</textcolor>
         <label>TV GUIDE</label>
       </control>
       <control type="label">
-        <left>78</left>
-        <top>110</top>
-        <width>1320</width>
-        <height>35</height>
+        <left>422</left>
+        <top>103</top>
+        <width>720</width>
+        <height>42</height>
         <font>Reg26</font>
         <textcolor>PirateText</textcolor>
-        <label>$INFO[Container(58).ListItem.Property(guide_header)]</label>
+        <label>$INFO[Container(58).ListItem.Property(guide_header)]   •   $INFO[System.Time]</label>
       </control>
-      <control type="button" id="59">
-        <left>75</left>
-        <top>160</top>
-        <width>220</width>
-        <height>52</height>
-        <label>PREVIOUS DAY</label>
-        <font>Bold22</font>
-        <textcolor>PirateText</textcolor>
-        <focusedcolor>PirateText</focusedcolor>
-        <texturefocus colordiffuse="PirateSelection" border="20">dialogs/keyboard/key-nf-2.png</texturefocus>
-        <texturenofocus colordiffuse="PiratePanel" border="20">dialogs/keyboard/key-nf-2.png</texturenofocus>
-        <onleft>9000</onleft>
-        <onright>61</onright>
-        <onup>58</onup>
-        <ondown>58</ondown>
-        <onclick>Container.Update($INFO[Container(58).ListItem.Property(guide_previous_url)],replace)</onclick>
-      </control>
-      <control type="button" id="61">
-        <left>315</left>
-        <top>160</top>
-        <width>220</width>
-        <height>52</height>
-        <label>NEXT DAY</label>
-        <font>Bold22</font>
-        <textcolor>PirateText</textcolor>
-        <focusedcolor>PirateText</focusedcolor>
-        <texturefocus colordiffuse="PirateSelection" border="20">dialogs/keyboard/key-nf-2.png</texturefocus>
-        <texturenofocus colordiffuse="PiratePanel" border="20">dialogs/keyboard/key-nf-2.png</texturenofocus>
-        <onleft>59</onleft>
-        <onright>58</onright>
-        <onup>58</onup>
-        <ondown>58</ondown>
-        <onclick>Container.Update($INFO[Container(58).ListItem.Property(guide_next_url)],replace)</onclick>
+      <control type="group">
+        <visible>!String.IsEmpty(Container(58).ListItem.Property(guide_listings_percent))</visible>
+        <control type="label">
+          <left>422</left><top>150</top><width>650</width><height>36</height>
+          <font>Reg22</font><textcolor>PirateText</textcolor>
+          <label>Channel listings ready  $INFO[Container(58).ListItem.Property(guide_listings_percent)]%</label>
+        </control>
+        <control type="progress">
+          <left>422</left><top>188</top><width>520</width><height>10</height>
+          <texturebg colordiffuse="ff29445e">colors/color_white.png</texturebg>
+          <midtexture colordiffuse="ff45baff">colors/color_white.png</midtexture>
+          <info>Container(58).ListItem.Property(guide_listings_percent)</info>
+        </control>
       </control>
       <control type="image">
-        <left>1470</left>
-        <top>55</top>
-        <width>145</width>
-        <height>175</height>
-        <aspectratio>keep</aspectratio>
-        <texture diffuse="fenlight_diffuse/poster-50.png" background="true">$INFO[Container(58).ListItem.Art(thumb)]</texture>
+        <left>1154</left>
+        <top>29</top>
+        <width>718</width>
+        <height>192</height>
+        <aspectratio align="center" aligny="center">scale</aspectratio>
+        <texture background="true">$INFO[Container(58).ListItem.Art(fanart)]</texture>
       </control>
-      <control type="label">
-        <left>1635</left>
-        <top>62</top>
-        <width>220</width>
-        <height>42</height>
-        <font>Bold30</font>
-        <textcolor>PirateText</textcolor>
-        <label>$INFO[Container(58).ListItem.Title]</label>
-      </control>
-      <control type="textbox">
-        <left>1635</left>
-        <top>105</top>
-        <width>220</width>
-        <height>123</height>
-        <font>Reg24</font>
-        <textcolor>PirateText</textcolor>
-        <label>$INFO[Container(58).ListItem.Plot]</label>
+      <control type="image">
+        <left>65</left>
+        <top>234</top>
+        <width>1790</width>
+        <height>43</height>
+        <texture border="12" colordiffuse="ff668095">pirate-depth/sidebar-selector.png</texture>
       </control>
       <control type="label">
         <left>75</left>
-        <top>245</top>
+        <top>236</top>
         <width>360</width>
         <height>34</height>
         <font>Bold26</font>
@@ -101,7 +81,7 @@
       </control>
       <control type="label">
         <left>519</left>
-        <top>245</top>
+        <top>236</top>
         <width>320</width>
         <height>34</height>
         <font>Bold26</font>
@@ -111,7 +91,7 @@
       </control>
       <control type="label">
         <left>853</left>
-        <top>245</top>
+        <top>236</top>
         <width>320</width>
         <height>34</height>
         <font>Bold26</font>
@@ -121,7 +101,7 @@
       </control>
       <control type="label">
         <left>1187</left>
-        <top>245</top>
+        <top>236</top>
         <width>320</width>
         <height>34</height>
         <font>Bold26</font>
@@ -131,7 +111,7 @@
       </control>
       <control type="label">
         <left>1521</left>
-        <top>245</top>
+        <top>236</top>
         <width>320</width>
         <height>34</height>
         <font>Bold26</font>
@@ -144,15 +124,13 @@
         <left>65</left>
         <top>278</top>
         <width>1790</width>
-        <height>682</height>
-        <onleft>9000</onleft>
+        <height>736</height>
+        <onleft>58</onleft>
         <onright>60</onright>
         <onup>58</onup>
         <ondown>58</ondown>
         <pagecontrol>60</pagecontrol>
         <autoscroll>false</autoscroll>
-        <onfocus condition="!System.HasAlarm(PirateTVGuideRefresh)">AlarmClock(PirateTVGuideRefresh,RunPlugin(plugin://plugin.video.pirate/?mode=tvguide.refresh),00:01:00,silent,loop)</onfocus>
-        <onunfocus condition="System.HasAlarm(PirateTVGuideRefresh)">CancelAlarm(PirateTVGuideRefresh,silent)</onunfocus>
         <scrolltime tween="quadratic">250</scrolltime>
         <viewtype label="TV Guide">TV Guide</viewtype>
         <itemlayout width="1790" height="92">
@@ -161,7 +139,7 @@
             <top>3</top>
             <width>1790</width>
             <height>84</height>
-            <texture colordiffuse="PiratePanel">diffuse/panel.png</texture>
+            <texture border="8" colordiffuse="PiratePanel">diffuse/panel.png</texture>
           </control>
           <control type="label">
             <left>4</left>
@@ -201,7 +179,7 @@
             <top>0</top>
             <width>1790</width>
             <height>88</height>
-            <texture colordiffuse="PirateSelection" border="10">diffuse/panel.png</texture>
+            <texture border="12">pirate-depth/sidebar-selector.png</texture>
           </control>
           <control type="label">
             <left>4</left>
@@ -240,9 +218,9 @@
         <right>28</right>
         <top>278</top>
         <width>20</width>
-        <height>682</height>
+        <height>736</height>
         <onleft>58</onleft>
-        <onright>59</onright>
+        <onright>58</onright>
         <onup>60</onup>
         <ondown>60</ondown>
       </control>
@@ -710,43 +688,17 @@
       <visible>!String.IsEmpty(ListItem.Property(guide_block_7))</visible>
     </control>
   </include>
-  <include name="PirateGuideLoadingPanel">
-            <control type="label"><left>260</left><top>360</top><width>1400</width><height>100</height><align>center</align><font>Bold60</font><label>Loading TV Guide</label></control>
-            <control type="progress"><left>500</left><top>494</top><width>920</width><height>22</height><info>$PARAM[percent]</info></control>
-            <control type="label"><left>260</left><top>534</top><width>1400</width><height>60</height><align>center</align><font>Reg26</font><label>$INFO[$PARAM[percent],,%]  $INFO[$PARAM[detail]]</label></control>
-            <control type="label"><left>110</left><top>612</top><width>1700</width><height>65</height><align>center</align><font>Reg26</font><label>You can go back and watch something else. Return when the indicator at the top right finishes.</label></control>
-  </include>
   <include name="PirateGuideLoadingOverlay">
     <control type="group">
-      <visible>$EXP[PirateGuideLoading] + !$EXP[PirateGuideWaiting]</visible>
-      <control type="image"><left>0</left><top>0</top><width>1920</width><height>1080</height><texture colordiffuse="PirateNavy">colors/color_white.png</texture></control>
-      <include content="PirateGuideLoadingPanel">
-        <param name="percent" value="Window(Home).Property(fenlight.tvguide_load_percent)"/>
-        <param name="detail" value="Window(Home).Property(fenlight.tvguide_load_channel)"/>
-      </include>
-    </control>
-    <control type="group">
-      <visible>$EXP[PirateGuideWaiting]</visible>
-      <control type="image"><left>0</left><top>0</top><width>1920</width><height>1080</height><texture colordiffuse="PirateNavy">colors/color_white.png</texture></control>
-      <control type="group">
-        <visible>String.IsEqual(Container(58).ListItem.Property(guide_waiting),loading)</visible>
-        <include content="PirateGuideLoadingPanel">
-          <param name="percent" value="Window(Home).Property(fenlight.tvguide_view_percent)"/>
-          <param name="detail" value="Window(Home).Property(fenlight.tvguide_view_detail)"/>
-        </include>
+      <visible>$EXP[PirateGuideLoading]</visible>
+      <control type="image"><include>FullscreenDimensions</include><texture colordiffuse="PirateNavy">colors/color_white.png</texture></control>
+      <control type="label"><centerleft>50%</centerleft><centertop>50%</centertop><width>900</width><height>80</height><align>center</align><font>Bold45</font><label>Loading channels  $INFO[Window(Home).Property(fenlight.tvguide_row_percent)]%</label></control>
+      <control type="ranges">
+        <centerleft>50%</centerleft><top>592</top><width>620</width><height>12</height>
+        <texturebg colordiffuse="ff29445e">colors/color_white.png</texturebg>
+        <midtexture colordiffuse="ff45baff">colors/color_white.png</midtexture>
+        <info>Window(Home).Property(fenlight.tvguide_row_range)</info>
       </control>
-      <control type="group">
-        <visible>String.IsEqual(Container(58).ListItem.Property(guide_waiting),failed)</visible>
-        <control type="label"><left>260</left><top>360</top><width>1400</width><height>100</height><align>center</align><font>Bold60</font><label>TV Guide could not finish loading</label></control>
-        <control type="textbox"><left>260</left><top>490</top><width>1400</width><height>110</height><font>Reg26</font><label>$INFO[Container(58).ListItem.Property(guide_error)]</label></control>
-        <control type="label"><left>110</left><top>612</top><width>1700</width><height>65</height><align>center</align><font>Reg26</font><label>Press OK to retry, or Back to leave.</label></control>
-      </control>
-    </control>
-    <control type="group">
-      <visible>!$EXP[PirateGuideLoading] + $EXP[PirateGuidePreparing]</visible>
-      <!-- Background preparation must leave the channel rows readable. -->
-      <control type="label"><left>565</left><top>155</top><width>865</width><height>42</height><font>Reg22</font><textcolor>PirateText</textcolor><label>Preparing catalog: $INFO[Window(Home).Property(fenlight.tvguide_preparing_percent),,%]  $INFO[Window(Home).Property(fenlight.tvguide_preparing_channel)]</label></control>
-      <control type="progress"><left>565</left><top>200</top><width>865</width><height>10</height><info>Window(Home).Property(fenlight.tvguide_preparing_percent)</info></control>
     </control>
   </include>
 </includes>

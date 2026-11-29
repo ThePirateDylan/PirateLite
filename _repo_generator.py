@@ -329,9 +329,11 @@ class Generator:
         if changed:
             addons_root[:] = sorted(addons_root, key=lambda addon: addon.get('id'))
             try:
-                addons_xml.write(
-                    addons_xml_path, encoding="utf-8", xml_declaration=True
-                )
+                # Hash the same LF bytes that Git serves to Kodi.
+                with open(addons_xml_path, "wb") as output:
+                    output.write(ElementTree.tostring(
+                        addons_root, encoding="utf-8", xml_declaration=True
+                    ))
 
                 return changed
             except Exception as e:

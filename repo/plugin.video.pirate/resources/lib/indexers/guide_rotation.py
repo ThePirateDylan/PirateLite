@@ -28,7 +28,7 @@ def _minutes(program):
     return int(math.ceil(minutes / 30.0)) * 30
 
 
-def build_day(programs, channel, day, recent=(), scores=None):
+def build_day(programs, channel, day, recent=(), scores=None, started=()):
     """Half-hour broadcast blocks, with longer slots for longer programs."""
     scores = scores or {}
     pool = list({identity(p): p for p in programs}.values())
@@ -55,8 +55,16 @@ def build_day(programs, channel, day, recent=(), scores=None):
             if match:
                 hour, minute = map(int, clock.split(':'))
                 anchors[cursor.replace(hour=hour, minute=minute)] = match
-    counts, slots, history = {}, [], list(recent)[-50:]
+    counts, slots, history = {}, list(started), [k for k in recent if k.startswith(('movie:', 'tvshow:'))][-50:]
     episode_history = list(recent)
+    for slot in slots:
+        p = slot['program']
+        key = identity(p)
+        counts[key] = counts.get(key, 0) + 1
+        history.append(key)
+        episode_history.append('%s:%s:%s' % (p['tmdb_id'], p.get('_guide_season'), p.get('_guide_episode')))
+    if slots:
+        cursor = datetime.fromisoformat(slots[-1]['end'])
     while cursor < limit:
         block = daypart(cursor.hour)
         deadline = min([t for t in anchors if t > cursor] + [limit])
@@ -83,10 +91,10 @@ def build_day(programs, channel, day, recent=(), scores=None):
                     int(affinity), (good + 1) / (good + bad + 2),
                     seed(channel['id'], day, block, cursor.hour, key))
         chosen = max(candidates, key=rank)
-        length = min(30 if anchored else _minutes(chosen), remaining)
-        end = cursor + timedelta(minutes=length)
         from indexers.guide_catalog import assign_episode
         assigned = assign_episode(chosen, '%s:%s' % (channel['id'],cursor), episode_history)
+        length = min(30 if anchored else _minutes(assigned), remaining)
+        end = cursor + timedelta(minutes=length)
         slots.append({'program': assigned, 'start': cursor.isoformat(),
                       'end': end.isoformat(), 'daypart': block})
         key = identity(chosen)
@@ -97,30 +105,40 @@ def build_day(programs, channel, day, recent=(), scores=None):
 
 
 def schedule(programs, channel, now, count, cache, cache_only=False):
-    # Freeze each published day. A metadata refresh or reopening cannot shuffle
-    # its slots; only a channel-definition change invalidates that day's plan.
+    # Catalogs arrive one title at a time. Keep broadcasts that already started,
+    # but let upcoming slots use new titles as the channel fills in.
     from indexers.guide_catalog import eligible_pool, source_context, outcome, VERIFIED, assign_episode
     context = source_context() if channel.get('editorial_catalog') else {}
     revision = hashlib.sha256(json.dumps([channel, context], sort_keys=True, default=str).encode()).hexdigest()[:16]
-    def key(day):
-        return 'guide_day_v3_%s_%s_%s' % (channel['id'], revision, day.isoformat())
+    def key(day, version=4):
+        return 'guide_day_v%s_%s_%s_%s' % (version, channel['id'], revision, day.isoformat())
+
+    def previous_slots(day):
+        plan = cache.get(key(day))
+        return plan['slots'] if plan else (cache.get(key(day, 3)) or [])
+
+    catalog = sorted({identity(p) for p in programs})
+    wall_time = datetime.now().isoformat()
     result = []
     day = now.date()
     for _ in range(3):
-        slots = cache.get(key(day))
-        if not slots:
+        plan = cache.get(key(day))
+        slots = plan['slots'] if plan else []
+        if not plan or (not cache_only and plan['catalog'] != catalog):
             if cache_only: return result
             pool = eligible_pool(programs, cache, verified_only=channel.get('require_verified_sources', False), context=context) if channel.get('editorial_catalog') else programs
             if not pool: return result
-            previous = [s for days in range(14,0,-1) for s in (cache.get(key(day - timedelta(days=days))) or [])]
+            previous = [s for days in range(14,0,-1) for s in previous_slots(day - timedelta(days=days))]
             recent = [identity(s['program']) for s in previous]
             recent += ['%s:%s:%s' % (s['program']['tmdb_id'],s['program'].get('_guide_season'),s['program'].get('_guide_episode')) for s in previous]
             played = cache.get('guide_history_v3_' + channel['id']) or []
             recent += [e['episode'] for e in played if e['at'] > time()-14*86400 and e['context']==context]
             scores = cache.get('guide_rotation_scores_v1_' + channel['id']) or {}
-            slots = build_day(pool, channel, day, recent, scores)
-            # Keep visited past/future days through the supported guide range.
-            cache.set(key(day), slots, expiration=24 * 80)
+            existing = slots if plan else (cache.get(key(day, 3)) or [])
+            started = [s for s in existing if s['start'] <= wall_time]
+            slots = build_day(pool, channel, day, recent, scores, started)
+            plan = {'catalog': catalog, 'slots': slots}
+            cache.set(key(day), plan, expiration=24 * 80)
         dirty = False
         for slot in slots:
             start, end = datetime.fromisoformat(slot['start']), datetime.fromisoformat(slot['end'])
@@ -153,9 +171,9 @@ def schedule(programs, channel, now, count, cache, cache_only=False):
             item['program']['_rotation_slot'] = key(day) + '_' + slot['start']
             result.append(item)
             if len(result) >= count:
-                if dirty: cache.set(key(day), slots, expiration=24*80)
+                if dirty: cache.set(key(day), plan, expiration=24*80)
                 return result
-        if dirty: cache.set(key(day), slots, expiration=24*80)
+        if dirty: cache.set(key(day), plan, expiration=24*80)
         day += timedelta(days=1)
     return result
 

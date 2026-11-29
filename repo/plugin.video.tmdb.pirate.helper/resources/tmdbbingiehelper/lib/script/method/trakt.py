@@ -8,6 +8,15 @@ from tmdbbingiehelper.lib.script.method.decorators import is_in_kwargs, get_tmdb
 @get_tmdb_id
 def sync_trakt(tmdb_type=None, tmdb_id=None, season=None, episode=None, sync_type=None, **kwargs):
     """ Open sync trakt menu for item """
+    if tmdb_type == 'tv' and sync_type == 'favorites' and str(tmdb_id).isdigit():
+        import xbmc
+        import xbmcvfs
+        if (xbmc.getCondVisibility('System.AddonIsEnabled(plugin.video.pirate)')
+                and xbmcvfs.exists('special://home/addons/plugin.video.pirate/resources/lib/modules/new_episode_follows.py')):
+            from urllib.parse import urlencode
+            query = urlencode({'mode': 'tv_favorite_choice', 'tmdb_id': tmdb_id, 'title': kwargs.get('query') or ''})
+            xbmc.executebuiltin(f'RunPlugin(plugin://plugin.video.pirate/?{query})')
+            return
     from tmdbbingiehelper.lib.script.sync.menu import sync_trakt_item
     sync_trakt_item(tmdb_type=tmdb_type, tmdb_id=tmdb_id, season=season, episode=episode, sync_type=sync_type)
 

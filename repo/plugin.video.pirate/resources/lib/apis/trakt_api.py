@@ -10,7 +10,7 @@ from caches.lists_cache import lists_cache_object
 from modules import kodi_utils, settings
 from modules.metadata import movie_meta_external_id, tvshow_meta_external_id
 from modules.utils import sort_list, sort_for_article, get_datetime, timedelta, replace_html_codes, copy2clip, make_qrcode, make_tinyurl, \
-							TaskPool, jsondate_to_datetime as js2date
+							jsondate_to_datetime as js2date
 # logger = kodi_utils.logger
 
 def no_client_key():
@@ -26,56 +26,73 @@ def get_trakt(params):
 						with_auth=params.get('with_auth', False), method=params.get('method'), pagination=params.get('pagination', True), page_no=params.get('page_no'))
 	return result[0] if params.get('pagination', True) else result
 
-def call_trakt(path, params={}, data=None, is_delete=False, with_auth=True, method=None, pagination=False, page_no=1):
-	def send_query():
-		resp = None
+def call_trakt(path, params=None, data=None, is_delete=False, with_auth=True, method=None, pagination=False, page_no=1):
+	client_id = settings.trakt_client()
+	failure = (None, page_no) if pagination else None
+	if client_id in (None, 'empty_setting', ''):
+		no_client_key()
+		return failure
+	url = 'https://api.trakt.tv/' + path.lstrip('/')
+	headers = {'Content-Type': 'application/json', 'trakt-api-version': '2', 'trakt-api-key': client_id}
+	params = dict(params or {})
+	if pagination: params['page'] = page_no or 1
+	verb = 'delete' if is_delete or method == 'delete' else 'post' if data is not None or method == 'post' else 'get'
+	if with_auth:
+		for attempt in range(80):
+			if kodi_utils.get_property('fenlight.trakt_refreshing_token') != 'true': break
+			kodi_utils.sleep(250)
+		try: expires_at = float(get_setting('fenlight.trakt.expires'))
+		except (TypeError, ValueError): expires_at = 0
+		if time.time() >= expires_at: trakt_refresh_token()
+	refreshed, rate_limited = False, False
+	while True:
 		if with_auth:
-			while kodi_utils.get_property('fenlight.trakt_refreshing_token') == 'true':
-				kodi_utils.logger('refreshing trakt token', '')
-				kodi_utils.sleep(250)
-			try: expires_at = float(get_setting('fenlight.trakt.expires'))
-			except: expires_at = 0.0
-			if time.time() > expires_at: trakt_refresh_token()
 			token = get_setting('fenlight.trakt.token')
 			if token: headers['Authorization'] = 'Bearer ' + token
 		try:
-			if method:
-				if method == 'post': resp = requests.post(API_ENDPOINT % path, headers=headers, timeout=10)
-				elif method == 'delete': resp = requests.delete(API_ENDPOINT % path, headers=headers, timeout=10)
-				else: resp = requests.get(API_ENDPOINT % path, params=params, headers=headers, timeout=10)
-			elif data is not None:
-				assert not params
-				resp = requests.post(API_ENDPOINT % path, json=data, headers=headers, timeout=10)
-			elif is_delete: resp = requests.delete(API_ENDPOINT % path, headers=headers, timeout=10)
-			else: resp = requests.get(API_ENDPOINT % path, params=params, headers=headers, timeout=10)
-			resp.raise_for_status()
-		except Exception as e: kodi_utils.logger('Trakt Error', str(e))
-		return resp
-	API_ENDPOINT = 'https://api.trakt.tv/%s'
-	CLIENT_ID = settings.trakt_client()
-	if CLIENT_ID in (None, 'empty_setting', ''): return no_client_key()
-	headers = {'Content-Type': 'application/json', 'trakt-api-version': '2', 'trakt-api-key': CLIENT_ID}
-	if pagination: params['page'] = page_no
-	response = send_query()
-	try: status_code = response.status_code
-	except: return None
-	headers = response.headers
-	if status_code == 401:
-		if with_auth:
-			if settings.trakt_user_active(): trakt_refresh_token()
-			else: return None
-		else: return None
-	elif status_code == 429:
-		if 'Retry-After' in headers:
-			kodi_utils.sleep(1000 * headers['Retry-After'])
-			response = send_query()
-	response.encoding = 'utf-8'
-	result = response.json() if 'json' in headers.get('Content-Type', '') else response.text
+			response = requests.request(verb, url, params=params, json=data, headers=headers, timeout=20)
+			if response.status_code == 401 and with_auth and not refreshed:
+				refreshed = True
+				trakt_refresh_token()
+				continue
+			if response.status_code == 429 and not rate_limited:
+				delay = int(response.headers.get('Retry-After', '1'))
+				if 0 <= delay <= 10:
+					rate_limited = True
+					kodi_utils.sleep(delay * 1000)
+					continue
+			if response.status_code == 404 and is_delete and path.startswith('sync/playback/'):
+				return ''  # Already removed on another device.
+			response.raise_for_status()
+			response.encoding = 'utf-8'
+			result = response.json() if response.content and 'json' in response.headers.get('Content-Type', '') else response.text
+			break
+		except (requests.RequestException, ValueError) as error:
+			kodi_utils.logger('Trakt request failed', '%s (%s)' % (type(error).__name__, getattr(getattr(error, 'response', None), 'status_code', 'no status')))
+			return failure
 	if method == 'sort_by_headers':
-		sort_by, sort_how = headers.get('X-Sort-By', 'title'), headers.get('X-Sort-How', 'asc')
-		result = {'sort_by': sort_by, 'sort_how': sort_how, 'data': result}
-	if pagination: return (result, headers.get('X-Pagination-Page-Count', page_no))
-	else: return result
+		result = {'sort_by': response.headers.get('X-Sort-By', 'title'), 'sort_how': response.headers.get('X-Sort-How', 'asc'), 'data': result}
+	if pagination: return result, response.headers.get('X-Pagination-Page-Count', page_no or 1)
+	return result
+
+def all_trakt_pages(params):
+	path = params['path'] % params.get('path_insert', '')
+	query = dict(params.get('params', {}), limit=100)
+	rows, previous, sorting, page = [], None, None, 1
+	while True:
+		data, pages = call_trakt(path, params=query, with_auth=params.get('with_auth', True), method=params.get('method'), pagination=True, page_no=page)
+		if params.get('method') == 'sort_by_headers' and isinstance(data, dict):
+			if sorting is None: sorting = data.copy()
+			data = data['data']
+		if not isinstance(data, list) or (page > 1 and (not data or data == previous)):
+			raise ValueError('Incomplete Trakt response for ' + path)
+		rows.extend(data)
+		if page >= int(pages): break
+		previous, page = data, page + 1
+	if sorting is not None:
+		sorting['data'] = rows
+		return sorting
+	return rows
 
 def trakt_get_device_code():
 	CLIENT_ID = settings.trakt_client()
@@ -291,20 +308,16 @@ def trakt_anime_search(query, page_no):
 	return cache_object(_process, string, 'dummy_arg', False, 24)
 
 def trakt_get_hidden_items(list_type):
-	def _get_trakt_ids(item):
-		results_append(get_trakt_tvshow_id(item['show']['ids']))
 	def _process(params):
-		data = get_trakt(params)
-		threads = TaskPool().tasks(_get_trakt_ids, data, min(len(data), settings.max_threads()))
-		[i.join() for i in threads]
-		return results
-	results = []
-	results_append = results.append
+		ids = (get_trakt_tvshow_id(row['show']['ids']) for row in all_trakt_pages(params))
+		return [tmdb_id for tmdb_id in ids if tmdb_id]
 	string = 'trakt_hidden_items_%s' % list_type
 	params = {'path': 'users/hidden/%s', 'path_insert': list_type, 'params': {'limit': 999, 'type': 'show'}, 'with_auth': True, 'pagination': False}
 	return trakt_cache.cache_trakt_object(_process, string, params)
 
 def trakt_watched_status_mark(action, media, media_id, tvdb_id=0, season=None, episode=None, key='tmdb'):
+	try: media_id = int(media_id)
+	except (TypeError, ValueError): return False
 	if action == 'mark_as_watched': url, result_key = 'sync/history', 'added'
 	else: url, result_key = 'sync/history/remove', 'deleted'
 	if media == 'movies':
@@ -316,7 +329,8 @@ def trakt_watched_status_mark(action, media, media_id, tvdb_id=0, season=None, e
 		elif media =='shows': data = {'shows': [{'ids': {key: media_id}}]}
 		else: data = {'shows': [{'ids': {key: media_id}, 'seasons': [{'number': int(season)}]}]}#season
 	result = call_trakt(url, data=data)
-	success = result[result_key][success_key] > 0
+	if not isinstance(result, dict) or result_key not in result: return False
+	success = result[result_key].get(success_key, 0) > 0
 	if not success:
 		if media != 'movies' and tvdb_id != 0 and key != 'tvdb': return trakt_watched_status_mark(action, media, tvdb_id, 0, season, episode, 'tvdb')
 	return success
@@ -326,11 +340,14 @@ def trakt_progress(action, media, media_id, percent, season=None, episode=None, 
 		url = 'sync/playback/%s' % resume_id
 		result = call_trakt(url, is_delete=True)
 	else:
+		media_id = int(media_id)
 		url = 'scrobble/pause'
 		if media in ('movie', 'movies'): data = {'movie': {'ids': {'tmdb': media_id}}, 'progress': float(percent)}
 		else: data = {'show': {'ids': {'tmdb': media_id}}, 'episode': {'season': int(season), 'number': int(episode)}, 'progress': float(percent)}
-		call_trakt(url, data=data)
+		result = call_trakt(url, data=data)
+	if result is None: return False
 	if refresh_trakt: trakt_sync_activities()
+	return True
 
 def trakt_collection_lists(media_type, list_type=None):
 	data = trakt_fetch_collection_watchlist('collection', media_type)
@@ -368,13 +385,13 @@ def trakt_watchlist(media_type, dummy_arg):
 
 def trakt_fetch_collection_watchlist(list_type, media_type):
 	def _process(params):
-		data = get_trakt(params)
+		data = all_trakt_pages(params)
 		if list_type == 'watchlist': data = [i for i in data if i['type'] == key]
 		return [{'media_ids': {'tmdb': i[key]['ids'].get('tmdb', ''), 'imdb': i[key]['ids'].get('imdb', ''), 'tvdb': i[key]['ids'].get('tvdb', '')},
 		'title': i[key]['title'], 'collected_at': i.get(collected_at), 'released': i[key].get(r_key) if i[key].get(r_key) else
 		('2050-01-01' if media_type == 'movie' else '2050-01-01T01:00:00.000Z')} for i in data]
 	if media_type in ('movie', 'movies'): media_type, url_type = ('movie', 'movies')
-	if media_type in ('show', 'shows', 'tvshow'): media_type, url_type = ('show', 'shows')
+	if media_type in ('show', 'shows', 'tvshow', 'tvshows'): media_type, url_type = ('show', 'shows')
 	key, r_key, string_insert = ('movie', 'released', 'movie') if media_type == 'movie' else ('show', 'first_aired', 'tvshow')
 	collected_at = 'listed_at' if list_type == 'watchlist' else 'collected_at' if media_type == 'movie' else 'last_collected_at'
 	string = 'trakt_%s_%s' % (list_type, string_insert)
@@ -384,6 +401,7 @@ def trakt_fetch_collection_watchlist(list_type, media_type):
 
 def add_to_list(user, slug, data):
 	result = call_trakt('/users/%s/lists/%s/items' % (user, slug), data=data)
+	if not isinstance(result, dict): return kodi_utils.notification('Trakt request failed', 3000)
 	if result['existing']['movies'] + result['existing']['shows'] > 0: return kodi_utils.notification('Already In List', 3000)
 	if result['added']['movies'] + result['added']['shows'] == 0: return kodi_utils.notification('Error', 3000)
 	kodi_utils.notification('Success', 3000)
@@ -392,6 +410,7 @@ def add_to_list(user, slug, data):
 
 def remove_from_list(user, slug, data):
 	result = call_trakt('/users/%s/lists/%s/items/remove' % (user, slug), data=data)
+	if not isinstance(result, dict): return kodi_utils.notification('Trakt request failed', 3000)
 	if result['deleted']['movies'] + result['deleted']['shows'] == 0: return kodi_utils.notification('Error', 3000)
 	kodi_utils.notification('Success', 3000)
 	trakt_sync_activities()
@@ -400,6 +419,7 @@ def remove_from_list(user, slug, data):
 
 def add_to_watchlist(data):
 	result = call_trakt('/sync/watchlist', data=data)
+	if not isinstance(result, dict): return kodi_utils.notification('Trakt request failed', 3000)
 	if result['existing']['movies'] + result['existing']['shows'] > 0: return kodi_utils.notification('Already In List', 3000)
 	if result['added']['movies'] + result['added']['shows'] == 0: return kodi_utils.notification('Error', 3000)
 	kodi_utils.notification('Success', 3000)
@@ -408,6 +428,7 @@ def add_to_watchlist(data):
 
 def remove_from_watchlist(data):
 	result = call_trakt('/sync/watchlist/remove', data=data)
+	if not isinstance(result, dict): return kodi_utils.notification('Trakt request failed', 3000)
 	if result['deleted']['movies'] + result['deleted']['shows'] == 0: return kodi_utils.notification('Error', 3000)
 	kodi_utils.notification('Success', 3000)
 	trakt_sync_activities()
@@ -416,6 +437,7 @@ def remove_from_watchlist(data):
 
 def add_to_collection(data):
 	result = call_trakt('/sync/collection', data=data)
+	if not isinstance(result, dict): return kodi_utils.notification('Trakt request failed', 3000)
 	if result['existing']['movies'] + result['existing']['episodes'] > 0: return kodi_utils.notification('Already In List', 3000)
 	if result['added']['movies'] + result['added']['episodes'] == 0: return kodi_utils.notification('Error', 3000)
 	kodi_utils.notification('Success', 3000)
@@ -424,6 +446,7 @@ def add_to_collection(data):
 
 def remove_from_collection(data):
 	result = call_trakt('/sync/collection/remove', data=data)
+	if not isinstance(result, dict): return kodi_utils.notification('Trakt request failed', 3000)
 	if result['deleted']['movies'] + result['deleted']['episodes'] == 0: return kodi_utils.notification('Error', 3000)
 	kodi_utils.notification('Success', 3000)
 	trakt_sync_activities()
@@ -445,12 +468,24 @@ def trakt_search_lists(search_title, page_no):
 	string = 'trakt_search_lists_%s_%s' % (search_title, page_no)
 	return cache_object(_process, string, 'dummy_arg', False, 4)
 
+def favorite_tv_shows(refresh=False):
+	key = 'trakt_favorites_shows_with_titles'
+	cache = trakt_cache.trakt_cache
+	if not refresh:
+		cached = cache.get(key)
+		if cached is not None: return cached
+	data = all_trakt_pages({'path': 'sync/favorites/%s', 'path_insert': 'shows', 'with_auth': True})
+	rows = [{'media_ids': row['show']['ids'], 'title': row['show']['title']} for row in data]
+	cache.set(key, rows)
+	return rows
+
 def trakt_favorites(media_type, dummy_arg):
 	def _process(params):
-		data = get_trakt(params)
+		data = all_trakt_pages(params)
 		return [{'media_ids': {'tmdb': i[i['type']]['ids'].get('tmdb', ''), 'imdb': i[i['type']]['ids'].get('imdb', ''), 'tvdb': i[i['type']]['ids'].get('tvdb', '')}} \
 					for i in data]
-	media_type = 'movies' if media_type in ('movie', 'movies') else 'shows'
+	if media_type not in ('movie', 'movies'): return favorite_tv_shows()
+	media_type = 'movies'
 	string = 'trakt_favorites_%s' % media_type
 	params = {'path': 'users/me/favorites/%s/%s', 'path_insert': (media_type, 'title'), 'with_auth': True, 'pagination': False}
 	return trakt_cache.cache_trakt_object(_process, string, params)
@@ -485,7 +520,8 @@ def get_trakt_list_contents(list_type, user, slug, with_auth, list_id=None, sort
 		string = 'trakt_list_contents_%s_%s_%s' % (list_type, user, slug)
 		if user == 'Trakt Official': params = {'path': 'lists/%s/items', 'path_insert': slug, 'params': {'extended':'full', 'limit': 999}, 'method': method}
 		else: params = {'path': 'users/%s/lists/%s/items', 'path_insert': (user, slug), 'params': {'extended':'full', 'limit': 999}, 'method': method, 'with_auth': with_auth}
-	data = trakt_cache.cache_trakt_object(get_trakt, string, params)
+	params['with_auth'] = params.get('with_auth', False)
+	data = trakt_cache.cache_trakt_object(all_trakt_pages, string, params)
 	if not skip_sort:
 		if not custom_sort:
 			sort_by, sort_how = data['sort_by'], data['sort_how']
@@ -521,7 +557,7 @@ def trakt_get_lists(list_type, page_no='1'):
 		if list_type == 'my_lists': string, path = 'trakt_my_lists', 'users/me/lists%s'
 		elif list_type == 'liked_lists': string, path = 'trakt_liked_lists', 'users/likes/lists%s'
 		params = {'path': path, 'params': {'limit': 999}, 'pagination': False, 'with_auth': True}
-		return trakt_cache.cache_trakt_object(get_trakt, string, params)
+		return trakt_cache.cache_trakt_object(all_trakt_pages, string, params)
 
 def get_trakt_list_selection(included_lists):
 	def default_lists():
@@ -630,53 +666,28 @@ def get_trakt_tvshow_id(item):
 	return tmdb_id
 
 def trakt_indicators_movies():
-	def _process(item):
-		try:
-			movie = item['movie']
-			tmdb_id = get_trakt_movie_id(movie['ids'])
-			if not tmdb_id: return
-			insert_append(('movie', tmdb_id, '', '', item['last_watched_at'], movie['title']))
-		except: pass
-	try:
-		insert_list = []
-		insert_append = insert_list.append
-		params = {'path': 'sync/watched/movies%s', 'with_auth': True, 'pagination': False}
-		result = get_trakt(params)
-		threads = TaskPool().tasks(_process, result, min(len(result), settings.max_threads()))
-		[i.join() for i in threads]
-		trakt_cache.trakt_watched_cache.set_bulk_movie_watched(insert_list)
-	except: pass
+	rows = []
+	for item in all_trakt_pages({'path': 'sync/watched/movies%s'}):
+		movie = item['movie']
+		tmdb_id = get_trakt_movie_id(movie['ids'])
+		if tmdb_id: rows.append(('movie', tmdb_id, '', '', item['last_watched_at'], movie['title']))
+	trakt_cache.trakt_watched_cache.set_bulk_movie_watched(rows)
 
 def trakt_indicators_tv():
-	def _process(item):
-		try:
-			reset_at = item.get('reset_at', None)
-			if reset_at: reset_at = js2date(reset_at, '%Y-%m-%dT%H:%M:%S.%fZ')
-			show = item['show']
-			seasons = item['seasons']
-			title = show['title']
-			tmdb_id = get_trakt_tvshow_id(show['ids'])
-			if not tmdb_id: return
-			for s in seasons:
-				season_no, episodes = s['number'], s['episodes']
-				for e in episodes:
-					last_watched_at = e['last_watched_at']
-					if reset_at and reset_at > js2date(last_watched_at, '%Y-%m-%dT%H:%M:%S.%fZ'): continue
-					insert_append(('episode', tmdb_id, season_no, e['number'], last_watched_at, title))
-		except: pass
-	try:
-		insert_list = []
-		insert_append = insert_list.append
-		params = {'path': 'users/me/watched/shows?extended=full%s', 'with_auth': True, 'pagination': False}
-		result = get_trakt(params)
-		threads = TaskPool().tasks(_process, result, min(len(result), settings.max_threads()))
-		[i.join() for i in threads]
-		trakt_cache.trakt_watched_cache.set_bulk_tvshow_watched(insert_list)
-	except: pass
+	rows = []
+	for item in all_trakt_pages({'path': 'sync/watched/shows%s', 'params': {'extended': 'progress'}}):
+		show = item['show']
+		tmdb_id = get_trakt_tvshow_id(show['ids'])
+		if not tmdb_id: continue
+		for season in item['seasons']:
+			for episode in season['episodes']:
+				watched = episode['last_watched_at']
+				if item.get('reset_at') and watched < item['reset_at']: continue
+				rows.append(('episode', tmdb_id, season['number'], episode['number'], watched, show['title']))
+	trakt_cache.trakt_watched_cache.set_bulk_tvshow_watched(rows)
 
 def trakt_playback_progress():
-	params = {'path': 'sync/playback%s', 'with_auth': True, 'pagination': False}
-	return get_trakt(params)
+	return all_trakt_pages({'path': 'sync/playback%s'})
 
 def trakt_comments(media_type, imdb_id):
 	def _process(foo):
@@ -699,45 +710,23 @@ def trakt_comments(media_type, imdb_id):
 	return cache_object(_process, string, 'foo', False, 168)
 
 def trakt_progress_movies(progress_info):
-	def _process(item):
-		tmdb_id = get_trakt_movie_id(item['movie']['ids'])
-		if not tmdb_id: return
-		obj = ('movie', str(tmdb_id), '', '', str(round(item['progress'], 1)), 0, item['paused_at'], item['id'], item['movie']['title'])
-		insert_append(obj)
-	insert_list = []
-	insert_append = insert_list.append
-	progress_items = [i for i in progress_info  if i['type'] == 'movie' and i['progress'] > 1]
-	if not progress_items: return
-	threads = TaskPool().tasks(_process, progress_items, min(len(progress_items), settings.max_threads()))
-	[i.join() for i in threads]
-	trakt_cache.trakt_watched_cache.set_bulk_movie_progress(insert_list)
+	rows = []
+	for item in progress_info:
+		if item['type'] != 'movie' or item['progress'] <= 1: continue
+		movie = item['movie']
+		tmdb_id = get_trakt_movie_id(movie['ids'])
+		if tmdb_id: rows.append(('movie', str(tmdb_id), '', '', str(round(item['progress'], 1)), 0, item['paused_at'], item['id'], movie['title']))
+	trakt_cache.trakt_watched_cache.set_bulk_movie_progress(rows)
 
 def trakt_progress_tv(progress_info):
-	def _process_tmdb_ids(item):
-		tmdb_id = get_trakt_tvshow_id(item['ids'])
-		tmdb_list_append((tmdb_id, item['ids']))
-	def _process():
-		for item in tmdb_list:
-			try:
-				tmdb_id = item[0]
-				if not tmdb_id: continue
-				show_ids = item[1]
-				for p_item in progress_items:
-					if p_item['show']['ids'] == show_ids:
-						season = p_item['episode']['season']
-						if season >= 0: yield ('episode', str(tmdb_id), season, p_item['episode']['number'], str(round(p_item['progress'], 1)),
-												0, p_item['paused_at'], p_item['id'], p_item['show']['title'])
-			except: pass
-	tmdb_list = []
-	tmdb_list_append = tmdb_list.append
-	progress_items = [i for i in progress_info if i['type'] == 'episode' and i['progress'] > 1]
-	if not progress_items: return
-	all_shows = [i['show'] for i in progress_items]
-	all_shows = [i for n, i in enumerate(all_shows) if not i in all_shows[n + 1:]] # remove duplicates
-	threads = TaskPool().tasks(_process_tmdb_ids, all_shows, min(len(all_shows), settings.max_threads()))
-	[i.join() for i in threads]
-	insert_list = list(_process())
-	trakt_cache.trakt_watched_cache.set_bulk_tvshow_progress(insert_list)
+	rows = []
+	for item in progress_info:
+		if item['type'] != 'episode' or item['progress'] <= 1: continue
+		show, episode = item['show'], item['episode']
+		tmdb_id = get_trakt_tvshow_id(show['ids'])
+		if tmdb_id and episode['season'] >= 0:
+			rows.append(('episode', str(tmdb_id), episode['season'], episode['number'], str(round(item['progress'], 1)), 0, item['paused_at'], item['id'], show['title']))
+	trakt_cache.trakt_watched_cache.set_bulk_tvshow_progress(rows)
 
 def trakt_official_status(media_type):
 	if not kodi_utils.addon_installed('script.trakt'): return True
@@ -790,37 +779,31 @@ def trakt_get_activity():
 	return get_trakt(params)
 
 def trakt_sync_activities(force_update=False):
-	# def clear_watched_tvshow_cache():
-	# 	from modules.watched_status import clear_cache_watched_tvshow_status
-	# 	clear_cache_watched_tvshow_status(watched_indicators=1)
-	def refresh_token_check():
-		current_time = time.time()
-		sync_interval = int(get_setting('fenlight.trakt.sync_interval', '60')) * 60
-		try: expires_at = float(get_setting('fenlight.trakt.expires'))
-		except: expires_at = 0.0
-		if current_time + sync_interval >= expires_at: return True
+	if not settings.trakt_user_active(): return 'no account'
+	try:
+		with trakt_cache.sync_lock():
+			return _sync_activities(force_update)
+	except Exception as error:
+		kodi_utils.logger('Trakt sync failed', type(error).__name__)
+		return 'failed'
+
+def _sync_activities(force_update):
 	def clear_properties(media_type):
 		for item in ((True, True), (True, False), (False, True), (False, False)): kodi_utils.clear_property('1_%s_%s_%s_watched' % (media_type, item[0], item[1]))
-	def _get_timestamp(date_time):
-		return int(time.mktime(date_time.timetuple()))
-	def _compare(latest, cached):
-		try: result = _get_timestamp(js2date(latest, '%Y-%m-%dT%H:%M:%S.%fZ')) > _get_timestamp(js2date(cached, '%Y-%m-%dT%H:%M:%S.%fZ'))
-		except: result = True
-		return result
-	def _check_daily_expiry():
-		return int(time.time()) >= int(get_setting('fenlight.trakt.next_daily_clear', '0'))
-	if refresh_token_check(): trakt_refresh_token()
-	if force_update: trakt_cache.clear_all_trakt_cache_data(silent=True, refresh=False)
-	elif _check_daily_expiry():
+	latest = trakt_get_activity()
+	if not isinstance(latest, dict) or not latest.get('all'): return 'failed'
+	checkpoint = 'trakt_get_activity_paged'
+	cached = trakt_cache.trakt_cache.get(checkpoint)
+	rebuild = force_update or not cached
+	if rebuild: cached = trakt_cache.default_activities()
+	def _compare(current, previous):
+		return rebuild or current != previous
+	if rebuild or int(time.time()) >= int(get_setting('fenlight.trakt.next_daily_clear', '0')):
 		trakt_cache.clear_daily_cache()
-		set_setting('trakt.next_daily_clear', str(int(time.time()) + (24*3600)))
-	if not settings.trakt_user_active() and not force_update: return 'no account'
-	try: latest = trakt_get_activity()
-	except: return 'failed'
-	cached = trakt_cache.reset_activity(latest)
-	fallback_date = '2020-01-01T00:00:01.000Z'
-	if not _compare(latest['all'], cached['all']): return 'not needed'
-	lists_actions, refresh_movies_progress, refresh_shows_progress, clear_tvshow_watched_cache = [], False, False, False
+		set_setting('trakt.next_daily_clear', str(int(time.time()) + 86400))
+	fallback_date = None
+	if latest == cached and not rebuild: return 'not needed'
+	lists_actions, refresh_movies_progress, refresh_shows_progress = [], False, False
 	cached_movies, latest_movies = cached['movies'], latest['movies']
 	cached_shows, latest_shows = cached['shows'], latest['shows']
 	cached_episodes, latest_episodes = cached['episodes'], latest['episodes']
@@ -829,18 +812,18 @@ def trakt_sync_activities(force_update=False):
 	if _compare(latest['favorites'], cached.get('favorites', fallback_date)): trakt_cache.clear_trakt_favorites()
 	if _compare(latest_movies['collected_at'], cached_movies.get('collected_at', fallback_date)): trakt_cache.clear_trakt_collection_watchlist_data('collection', 'movie')
 	if _compare(latest_episodes['collected_at'], cached_episodes.get('collected_at', fallback_date)): trakt_cache.clear_trakt_collection_watchlist_data('collection', 'tvshow')
-	if _compare(latest_movies['watchlisted_at'], cached_movies.get('watchlisted_at', fallback_date)): trakt_cache.clear_trakt_collection_watchlist_data('watchlist', 'movie')
-	if _compare(latest_shows['watchlisted_at'], cached_shows.get('watchlisted_at', fallback_date)): trakt_cache.clear_trakt_collection_watchlist_data('watchlist', 'tvshow')
-	if _compare(latest_shows['dropped_at'], cached_shows.get('dropped_at', fallback_date)):
+	watchlist_changed = _compare(latest.get('watchlist'), cached.get('watchlist'))
+	if watchlist_changed or _compare(latest_movies['watchlisted_at'], cached_movies.get('watchlisted_at', fallback_date)): trakt_cache.clear_trakt_collection_watchlist_data('watchlist', 'movie')
+	if watchlist_changed or _compare(latest_shows['watchlisted_at'], cached_shows.get('watchlisted_at', fallback_date)): trakt_cache.clear_trakt_collection_watchlist_data('watchlist', 'tvshow')
+	if _compare(latest_shows.get('dropped_at'), cached_shows.get('dropped_at')):
 		clear_properties('episode')
 		trakt_cache.clear_trakt_hidden_data('dropped')
 	if _compare(latest_movies['watched_at'], cached_movies.get('watched_at', fallback_date)):
-		clear_properties('movie')
 		trakt_indicators_movies()
+		clear_properties('movie')
 	if _compare(latest_episodes['watched_at'], cached_episodes.get('watched_at', fallback_date)):
-		clear_properties('episode')
 		trakt_indicators_tv()
-		# clear_tvshow_watched_cache = True
+		clear_properties('episode')
 	if _compare(latest_movies['paused_at'], cached_movies.get('paused_at', fallback_date)): refresh_movies_progress = True
 	if _compare(latest_episodes['paused_at'], cached_episodes.get('paused_at', fallback_date)): refresh_shows_progress = True
 	if _compare(latest_lists['updated_at'], cached_lists.get('updated_at', fallback_date)): lists_actions.append('my_lists')
@@ -857,5 +840,5 @@ def trakt_sync_activities(force_update=False):
 		for item in lists_actions:
 			trakt_cache.clear_trakt_list_data(item)
 			trakt_cache.clear_trakt_list_contents_data(item)
-	# if clear_tvshow_watched_cache: clear_watched_tvshow_cache()
+	trakt_cache.save_activity(checkpoint, latest)
 	return 'success'
