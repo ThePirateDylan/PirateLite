@@ -1,3 +1,5 @@
-# screensaver.pirate
+# The Pirate Screensaver
 
-Screensaver for The Pirate Streaming skin.
+Displays the bouncing logo from The Pirate Skin on a black background. Uses local artwork and requires no network connection.
+
+Earlier releases used the Titan Bingie screensaver.

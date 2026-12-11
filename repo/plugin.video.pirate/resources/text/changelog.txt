@@ -1,3 +1,7 @@
+[COLOR dodgerblue][B]Version 2.2.115[/B][/COLOR]
+- Accept AllDebrid playback URLs with a query string or no file extension.
+- Keep first-run setup available after an interrupted launch. Show update notes once Home is idle and retry if the skin reloads.
+
 [COLOR dodgerblue][B]Version 2.2.114 - Setup and repository migration[/B][/COLOR]
 - First-time setup covers Trakt, source accounts and scraper configuration. Reopen it from Settings to change an existing setup.
 - Updated repository and support links for the KodiPirate account.

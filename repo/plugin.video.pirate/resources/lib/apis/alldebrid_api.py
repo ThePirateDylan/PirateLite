@@ -158,7 +158,7 @@ class AllDebridAPI:
 			if not store_to_cloud: Thread(target=self.delete_transfer, args=(transfer_id,)).start()
 			if media_id:
 				file_url = self.unrestrict_link(media_id)
-				if not file_url or not any(file_url.lower().endswith(x) for x in extensions): file_url = None
+				if not file_url or not file_url.startswith(('https://', 'http://')): file_url = None
 			return file_url
 		except:
 			if transfer_id:

@@ -45,19 +45,29 @@ def show_wizard(startup=False):
     if home.getProperty('Pirate.Setup.Open'):
         return
     if startup and (xbmc.getSkinDir() != 'skin.pirate'
-                    or xbmcgui.getCurrentWindowId() != 11101
                     or xbmc.getCondVisibility('Skin.HasSetting(BingieFirstStartupDone) | Skin.HasSetting(BingieSecondStartupDone)')):
         return
     home.setProperty('Pirate.Setup.Open', '1')
     try:
         if startup:
+            monitor = xbmc.Monitor()
+            for _ in range(60):
+                if monitor.waitForAbort(0.5) or xbmc.getSkinDir() != 'skin.pirate':
+                    return
+                if xbmc.getCondVisibility('Skin.HasSetting(BingieFirstStartupDone) | Skin.HasSetting(BingieSecondStartupDone)'):
+                    return
+                if xbmcgui.getCurrentWindowId() in (10000, 11101) and not xbmc.getCondVisibility('System.HasActiveModalDialog'):
+                    break
+            else:
+                return
+        dismissed = open_window(('windows.setup_wizard', 'SetupWizard'), 'setup_wizard.xml', first=startup)
+        if startup and dismissed and xbmc.getSkinDir() == 'skin.pirate':
             for key in ('BingieFirstStartupDone', 'BingieSecondStartupDone'):
                 xbmc.executebuiltin('Skin.SetBool(%s)' % key, True)
-        open_window(('windows.setup_wizard', 'SetupWizard'), 'setup_wizard.xml', first=startup)
+            if xbmcgui.getCurrentWindowId() == 11101:
+                xbmc.executebuiltin('ReplaceWindow(%s)' % (xbmc.getInfoLabel('System.StartupWindow') or 'home'))
     finally:
         home.clearProperty('Pirate.Setup.Open')
-        if startup and xbmcgui.getCurrentWindowId() == 11101:
-            xbmc.executebuiltin('ReplaceWindow(%s)' % (xbmc.getInfoLabel('System.StartupWindow') or 'home'))
 
 
 PROGRESS_WIDTH = 196
@@ -68,11 +78,12 @@ class SetupWizard(SettingsActions, BaseDialog):
 
     def __init__(self, *args, first=False, **kwargs):
         super().__init__(*args, needs_player=False)
-        self.addon_root = Path(args[1])
+        self.addon_root = Path(kodi_utils.translate_path(args[1]))
         catalog = ElementTree.parse(self.addon_root / 'resources/settings_catalog.xml')
         self.accounts = catalog.findall("./category[@name='Accounts']/row")
         self.scrapers = catalog.find(".//row[@setting_id='provider.external']")
         self.choose = catalog.find(".//row[@mode='external_scraper_choice']")
+        self.dismissed = False
         self.first = first
         self.step = WELCOME
         self.return_step = None
@@ -81,6 +92,7 @@ class SetupWizard(SettingsActions, BaseDialog):
 
     def run(self):
         self.doModal()
+        return self.dismissed
 
     def onInit(self):
         self.render()
@@ -195,6 +207,7 @@ class SetupWizard(SettingsActions, BaseDialog):
             self.step -= 1
             self.render(focus=3110)
         else:
+            self.dismissed = True
             self.close()
 
     def onAction(self, action):
@@ -210,6 +223,7 @@ class SetupWizard(SettingsActions, BaseDialog):
             if self.return_step is not None:
                 self.back()
             elif self.step == COMPLETE:
+                self.dismissed = True
                 self.close()
             else:
                 self.remember_row()

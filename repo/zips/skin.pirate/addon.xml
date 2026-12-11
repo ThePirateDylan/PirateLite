@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- BINGIE -->
-<addon id="skin.pirate" version="2.2.102.29" name="The Pirate Skin" provider-name="KodiPirate">
+<addon id="skin.pirate" version="2.2.102.30" name="The Pirate Skin" provider-name="KodiPirate">
 	<requires>
 		<import version="5.17.0" addon="xbmc.gui"/>
 		<import addon="script.pirate.helper" version="1.1.42"/>
@@ -10,7 +10,7 @@
 		<import addon="resource.images.studios.coloured" version="0.0.24" />
 		<import addon="plugin.video.tmdb.pirate.helper" version="1.0.18" />
 		<import addon="plugin.program.autocompletion" version="2.1.4" />
-		<import addon="plugin.video.pirate" version="2.2.114"/>
+		<import addon="plugin.video.pirate" version="2.2.115"/>
         <import addon="script.pirate.maintenance" version="1.0.8"/>
 		<import addon="resource.uisounds.pirate" version="1.0.2"/>
 	</requires>
@@ -28,7 +28,7 @@
 		<description lang="es_ES">The Pirate Streaming - tu hogar de películas y series favoritas!</description>
 		<description lang="es_AR">The Pirate Streaming - tu hogar de películas y series favoritas!</description>
 		<description lang="es_MX">The Pirate Streaming - tu hogar de películas y series favoritas!</description>
-		<news>New Episodes for You uses landscape episode tiles. Brighter focus borders distinguish the active control. Continue Watching progress bars scale to each tile and leave room for its percentage. Browse seasons and episodes side by side, with show artwork, episode summaries and a full-row focus border. Long-press media for source selection, watched status and playback progress. Includes the new Pirate startup animation and a TV Guide with landscape programme artwork and simpler listings.</news>
+		<news>First-run setup can be reopened directly from the startup screen if skin activation interrupts it.</news>
 		<platform>all</platform>
 		<license>GPL v2.0</license>
 		<forum></forum>

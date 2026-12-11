@@ -5,6 +5,7 @@ from modules.kodi_utils import logger
 class TextViewer(BaseDialog):
 	def __init__(self, *args, **kwargs):
 		BaseDialog.__init__(self, *args)
+		self.dismissed = False
 		self.heading = kwargs.get('heading')
 		self.text = kwargs.get('text')
 		self.font_size = kwargs.get('font_size')
@@ -17,13 +18,16 @@ class TextViewer(BaseDialog):
 	def run(self):
 		self.doModal()
 		self.clearProperties()
+		return self.dismissed
 
 	def onAction(self, action):
-		if action in self.closing_actions:
+		if action.getId() in self.closing_actions:
+			self.dismissed = True
 			self.close()
 
 	def onClick(self, control_id):
 		if control_id == 2062:
+			self.dismissed = True
 			self.close()
 
 	def set_properties(self):

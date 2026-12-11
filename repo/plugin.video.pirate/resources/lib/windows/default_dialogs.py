@@ -138,6 +138,7 @@ class Confirm(BaseDialog):
 		self.heading = kwargs['heading']
 		self.default_control = kwargs['default_control']
 		self.selected = None
+		self.back_is_cancel = kwargs.get('back_is_cancel', False)
 		self.set_properties()
 
 	def onInit(self):
@@ -152,7 +153,9 @@ class Confirm(BaseDialog):
 		self.close()
 
 	def onAction(self, action):
-		if action in self.closing_actions: self.close()
+		if action.getId() in self.closing_actions:
+			if self.back_is_cancel: self.selected = False
+			self.close()
 
 	def set_properties(self):
 		self.setProperty('ok_label', self.ok_label)

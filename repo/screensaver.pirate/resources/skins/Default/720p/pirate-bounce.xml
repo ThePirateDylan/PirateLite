@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window type="dialog">
+    <coordinates>
+        <left>0</left>
+        <top>0</top>
+    </coordinates>
+    <controls>
+        <control type="image" id="10">
+            <left>0</left><top>0</top>
+            <width>1280</width><height>720</height>
+            <texture>black.png</texture>
+            <aspectratio>stretch</aspectratio>
+        </control>
+        <control type="image" id="20">
+            <left>0</left><top>0</top>
+            <width>288</width><height>162</height>
+            <texture></texture>
+            <aspectratio>keep</aspectratio>
+        </control>
+    </controls>
+</window>

@@ -4,10 +4,21 @@
     <onload>ClearProperty(StartupMask,Home)</onload>
     <onload condition="!Skin.HasSetting(BingieFirstStartupDone) + !Skin.HasSetting(BingieSecondStartupDone)">RunPlugin(plugin://plugin.video.pirate/?mode=setup_wizard&amp;entry=startup)</onload>
     <controls>
-        <!-- Allow an exit even if the plugin is unavailable during installation. -->
         <control type="button" id="100">
             <centerleft>50%</centerleft>
-            <centertop>50%</centertop>
+            <centertop>45%</centertop>
+            <width>440</width>
+            <height>80</height>
+            <align>center</align>
+            <label>Open setup</label>
+            <onclick>RunPlugin(plugin://plugin.video.pirate/?mode=setup_wizard&amp;entry=startup)</onclick>
+            <ondown>101</ondown>
+        </control>
+        <!-- Allow an exit even if the plugin is unavailable during installation. -->
+        <control type="button" id="101">
+            <centerleft>50%</centerleft>
+            <centertop>55%</centertop>
+            <onup>100</onup>
             <width>440</width>
             <height>80</height>
             <align>center</align>

@@ -7,7 +7,7 @@
     <onload>SetProperty(Random,$INFO[System.Time(ss)],Home)</onload>
     <!-- start up mask - preload -->
     <onload condition="String.IsEmpty(Skin.String(SplashScreen))">SetProperty(StartupMask,1,home)</onload>
-    <onload condition="String.IsEmpty(Skin.String(SplashScreen))">ReplaceWindow($VAR[StartUpWindow])</onload>
+    <onload>ReplaceWindow($VAR[StartUpWindow])</onload>
     <onunload condition="Player.HasVideo">PlayerControl(Stop)</onunload>
 	
 	<!-- Start TMDbH service -->

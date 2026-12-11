@@ -52,11 +52,6 @@ class OnUpdateChanges:
 	def run(self):
 		kodi_utils.logger('The Pirate', 'OnUpdateChanges Service Starting')
 		try:
-			from modules.updater import show_startup_changelog
-			show_startup_changelog()
-		except Exception as e:
-			kodi_utils.logger('OnUpdateChanges', 'Changelog notice failed: %s' % str(e))
-		try:
 			for method in list(filter(lambda x: x[0] != 'run', inspect.getmembers(OnUpdateChanges, predicate=inspect.isfunction))):
 				if not get_setting('fenlight.updatechecks.%s' % method[0], 'false') == 'true':
 					method[1](self)
@@ -268,6 +263,8 @@ class FenLightMonitor(Monitor):
 		except Exception as e: kodi_utils.logger('SyncSettings', str(e))
 		try: OnUpdateChanges().run()
 		except Exception as e: kodi_utils.logger('OnUpdateChanges', str(e))
+		from modules.updater import notify_after_startup
+		Thread(target=notify_after_startup, args=(self,)).start()
 		Thread(target=CustomWindowsPrepare().run).start()
 		Thread(target=TraktMonitor().run).start()
 		Thread(target=WidgetRefresher().run).start()

@@ -24,7 +24,7 @@
             <screenshot>resources/screenshot-03.jpg</screenshot>
         </assets>
     </extension>
-</addon><addon id="plugin.video.pirate" name="The Pirate Streaming" provider-name="KodiPirate" version="2.2.114">
+</addon><addon id="plugin.video.pirate" name="The Pirate Streaming" provider-name="KodiPirate" version="2.2.115">
     <requires>
         <import addon="xbmc.python" version="3.0.0" />
         <import addon="script.module.pil" version="1.1.7" />
@@ -47,7 +47,7 @@
             <icon>pirate-branding-20261125-icon.png</icon>
             <fanart>pirate-branding-20261125-fanart.jpg</fanart>
         </assets>
-        <news>Settings scrolls within each category. About includes full project credits. Settings now groups account connections, sources, playback and downloads in one scrolling list. Existing preferences and connections carry over.</news>
+        <news>AllDebrid playback now accepts unlocked links with a query string or no file extension. First-run setup records completion when dismissed. An interrupted update notice stays pending.</news>
     </extension>
 </addon><addon id="plugin.video.tmdb.pirate.helper" version="1.0.18" name="The Pirate TMDb Helper" provider-name="KodiPirate">
 <requires>
@@ -113,23 +113,22 @@
         <assets><icon>pirate-branding-20261125-icon.png</icon><fanart>pirate-branding-20261125-fanart.jpg</fanart>
         </assets>
   </extension>
-</addon><addon id="screensaver.pirate" name="The Pirate Screensaver" version="1.0.9" provider-name="KodiPirate">
+</addon><addon id="screensaver.pirate" name="The Pirate Screensaver" version="1.0.10" provider-name="KodiPirate">
     <requires>
-        <import addon="script.pirate.shortcuts" version="1.0.2" />
+        <import addon="xbmc.python" version="3.0.0" />
         <import addon="skin.pirate" version="2.2.102.25" />
     </requires>
     
     <extension point="xbmc.ui.screensaver" library="default.py" />
-    <extension point="xbmc.python.script" library="script.py" />
     
     <extension point="xbmc.addon.metadata">
         <summary lang="en">Screensaver for The Pirate.</summary>
-        <description lang="en">Project-matched screensaver component designed to complement The Pirate interface.</description>
+        <description lang="en">Bounces the Pirate logo across a black screen.</description>
         <source>https://github.com/KodiPirate/thepiratestreaming/tree/main/repo/screensaver.pirate</source>
         <license>Apache-2.0</license>
         <assets>
             <icon>pirate-branding-20261125-icon.png</icon> 
-        <fanart>pirate-branding-20261125-fanart.jpg</fanart>
+            <fanart>pirate-branding-20261125-fanart.jpg</fanart>
         </assets>
     </extension>
 </addon><addon id="script.module.cocoscrapers" name="CocoScrapers Module" version="1.0.11-1" provider-name="CocoJoe">
@@ -319,7 +318,7 @@
         <website>https://github.com/KodiPirate/thepiratestreaming/tree/main/repo/script.pirate.widgets</website>
         <source>https://github.com/KodiPirate/thepiratestreaming/tree/main/repo/script.pirate.widgets</source>
     </extension>
-</addon><addon id="skin.pirate" version="2.2.102.29" name="The Pirate Skin" provider-name="KodiPirate">
+</addon><addon id="skin.pirate" version="2.2.102.30" name="The Pirate Skin" provider-name="KodiPirate">
 	<requires>
 		<import version="5.17.0" addon="xbmc.gui" />
 		<import addon="script.pirate.helper" version="1.1.42" />
@@ -329,7 +328,7 @@
 		<import addon="resource.images.studios.coloured" version="0.0.24" />
 		<import addon="plugin.video.tmdb.pirate.helper" version="1.0.18" />
 		<import addon="plugin.program.autocompletion" version="2.1.4" />
-		<import addon="plugin.video.pirate" version="2.2.114" />
+		<import addon="plugin.video.pirate" version="2.2.115" />
         <import addon="script.pirate.maintenance" version="1.0.8" />
 		<import addon="resource.uisounds.pirate" version="1.0.2" />
 	</requires>
@@ -347,7 +346,7 @@
 		<description lang="es_ES">The Pirate Streaming - tu hogar de películas y series favoritas!</description>
 		<description lang="es_AR">The Pirate Streaming - tu hogar de películas y series favoritas!</description>
 		<description lang="es_MX">The Pirate Streaming - tu hogar de películas y series favoritas!</description>
-		<news>New Episodes for You uses landscape episode tiles. Brighter focus borders distinguish the active control. Continue Watching progress bars scale to each tile and leave room for its percentage. Browse seasons and episodes side by side, with show artwork, episode summaries and a full-row focus border. Long-press media for source selection, watched status and playback progress. Includes the new Pirate startup animation and a TV Guide with landscape programme artwork and simpler listings.</news>
+		<news>First-run setup can be reopened directly from the startup screen if skin activation interrupts it.</news>
 		<platform>all</platform>
 		<license>GPL v2.0</license>
 		<forum />
