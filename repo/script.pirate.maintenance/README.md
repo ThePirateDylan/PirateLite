@@ -1,25 +1,19 @@
 # The Pirate Maintenance
 
-## Startup cleanup
+Open Maintenance to see the count and size of cached installer ZIPs and thumbnails. Select either row for a targeted cleanup. Clean now also handles old temporary files. Refresh Pirate artwork is limited to the installed Pirate add-ons’ branding. Each manual action asks for confirmation and reports removals, including partial results after cancellation.
 
-Removes disposable files older than 24 hours from Kodi's temporary and home/cache folders, and installer ZIPs older than seven days from addons/packages. It leaves recent downloads, log files, cache databases, lock files, protected cache folders and filesystem links alone. Add-on data, favorites, watched progress, Trakt, source results and TV Guide schedules are outside its cleanup paths.
+## Storage recommendations
 
-A brief notification confirms startup completion even when there is nothing to remove.
+The existing service checks when Kodi is idle after startup and every six hours during longer sessions. A notification identifies the cache and directs the user to the Maintenance menu. Each category can warn once in seven days, including across restarts. Scans are read-only and run independently of startup cleanup. Monitoring and all three thresholds are editable in the add-on settings.
 
-Cleanup waits for playback, busy dialogs, the add-on browser and TV Guide preparation to finish. It stops if Kodi becomes busy again or starts shutting down. No extra service or background thread is added.
+The defaults are 50 package ZIPs or 200 MiB of ZIPs, and 500 MiB of thumbnails. These starting points follow the installed EZ Maintenance+ configuration. The count catches many small installers, while a separate size limit catches a few large ones. Six hours covers a long session without continually walking the thumbnail tree; a week between reminders leaves time to act.
 
-Thumbnail clearing is off by default. This update turns off the previous forced startup thumbnail wipe once, while preserving the startup-cleanup opt-out. Users can still explicitly enable thumbnail clearing afterward.
+## Cleanup policy
 
-## Manual tools
+- Packages are regular ZIPs directly in Kodi’s installer cache, resolved through `special://home/addons/packages`. All ZIPs count towards the warning. Only ZIPs older than seven days qualify for removal.
+- Temporary cleanup handles top-level `.tmp` and `.cache` files older than 24 hours in `special://temp` and `special://home/cache`. It skips logs, databases, locks, partial downloads, subdirectories and filesystem redirects.
+- Thumbnails are measured under `special://thumbnails` for the active profile. Artwork removal goes through Kodi’s texture API. The report counts removed texture records separately and credits file sizes only for verified removals. Byte totals are logical file sizes. Disk allocation and free-space readings can differ.
+- A busy installer, playback, TV Guide preparation, shutdown, or an unreadable installer state stops cleanup. Manual and startup runs share the same age limits and an exclusive lock. Recent or changing files are retained.
+- Startup cleanup defaults to enabled. When eligible files exist, the service asks for permission before the first deletion. The user can allow recurring cleanup, skip this launch, or turn it off. Startup thumbnail clearing remains a separate opt-in. The storage monitor never grants cleanup permission.
 
-Open The Pirate Maintenance or the existing cleanup entry in skin settings:
-
-- **Clean now** cleans disposable temporary files, packages and artwork while preserving cache databases, logs, lock files and protected runtime folders.
-- **Refresh Pirate artwork** removes only cached Pirate add-on icons, fanart and branding logos. Movie/episode posters, widget artwork and metadata remain cached.
-- **Cancel** closes the menu without changes.
-
-Artwork removal uses Kodi's texture API rather than deleting its database. Kodi reloads images when needed; restart Kodi after installing an add-on update if its details still show the old metadata.
-
-## EZ Maintenance
-
-The installed EZ Maintenance+ 2026.04.05.0 clears temporary/cache folders at startup and offers package and thumbnail size warnings. Pirate Maintenance provides the focused cleanup above without clearing useful media caches each boot. It does not depend on EZ Maintenance or change its settings. If both are installed, turn off EZ Maintenance's startup and scheduled AutoClean to avoid duplicate cleanup. Add-on updates remain managed by Kodi.
+EZ Maintenance+ was inspected as a functional reference. Pirate Maintenance uses its own implementation and has no dependency on EZ Maintenance+.

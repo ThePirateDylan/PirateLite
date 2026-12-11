@@ -30,6 +30,7 @@
         <onload condition="[String.IsEqual(Skin.String(ViewDetailsFocusColor),ffff7417) | String.IsEqual(Skin.String(ViewDetailsFocusColor),80ff7417)]">Skin.SetString(ViewDetailsFocusColor,ff075bba)</onload>
         <onload condition="[String.IsEqual(Skin.String(WatchedIndicator.Playing.Color),ffff7417) | String.IsEqual(Skin.String(WatchedIndicator.Playing.Color),80ff7417)]">Skin.SetString(WatchedIndicator.Playing.Color,ff075bba)</onload>
         <onload condition="[String.IsEqual(Skin.String(WatchedIndicator.Progress.Color),ffff7417) | String.IsEqual(Skin.String(WatchedIndicator.Progress.Color),80ff7417)]">Skin.SetString(WatchedIndicator.Progress.Color,ff075bba)</onload>
+        <onload condition="String.IsEqual(Skin.String(ViewDetailsBorderFocusColor),ff40baff)">Skin.SetString(ViewDetailsBorderFocusColor,ffa6e8ff)</onload>
     </include>
 
     <include name="startupskinsettingsvalues">

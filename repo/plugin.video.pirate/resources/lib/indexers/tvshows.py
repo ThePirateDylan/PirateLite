@@ -164,10 +164,7 @@ class TVShows:
 			premiered = meta_get('premiered')
 			trailer, title, year = meta_get('trailer'), meta_get('title'), meta_get('year') or '2050'
 			tvdb_id, imdb_id = meta_get('tvdb_id'), meta_get('imdb_id')
-			if self.rpdb_api_key:
-				try: poster = meta_get('rpdb_poster') % self.rpdb_api_key + self.rpdb_format
-				except: poster = meta_get('poster') or self.poster_empty
-			else: poster = meta_get('poster') or self.poster_empty
+			poster = meta_get('poster') or self.poster_empty
 			fanart = meta_get('fanart') or self.fanart_empty
 			clearlogo, landscape = meta_get('clearlogo') or '', meta_get('landscape') or ''
 			thumb = poster or landscape or fanart
@@ -188,8 +185,7 @@ class TVShows:
 										'name': 'Related to %s' % title})
 			browse_more_like_this_params = self.build_url({'mode': 'build_tvshow_list', 'action': 'imdb_more_like_this', 'key_id': imdb_id, 'is_external': self.is_external,
 										'name': 'More Like This based on %s' % title, 'is_external': self.is_external})
-			browse_similar_params = self.build_url({'mode': 'build_tvshow_list', 'action': 'ai_similar', 'is_external': self.is_external,
-										'key_id': 'tvshow|%s' % tmdb_id, 'name': 'Similar based on %s' % title})
+
 			browse_in_trakt_list_params = self.build_url({'mode': 'trakt.list.in_trakt_lists', 'media_type': 'tvshow', 'imdb_id': imdb_id, 'is_external': self.is_external,
 										'category_name': '%s In Trakt Lists' % title})
 			trakt_manager_params = self.build_url({'mode': 'trakt_manager_choice', 'tmdb_id': tmdb_id, 'imdb_id': imdb_id, 'tvdb_id': tvdb_id, 'media_type': 'tvshow', 'icon': poster})
@@ -209,7 +205,6 @@ class TVShows:
 			cm_append(['recommended', ('[B]Browse Recommended[/B]', self.window_command % browse_recommended_params)])
 			cm_append(['related', ('[B]Browse Related[/B]', self.window_command % browse_related_params)])
 			cm_append(['more_like_this', ('[B]Browse More Like This[/B]', self.window_command % browse_more_like_this_params)])
-			if self.ai_model_active: cm_append(['similar', ('[B]Browse Similar[/B]', self.window_command % browse_similar_params)])
 			cm_append(['in_trakt_list', ('[B]In Trakt Lists[/B]', self.window_command % browse_in_trakt_list_params)])
 			cm_append(['trakt_manager', ('[B]Trakt Lists Manager[/B]', 'RunPlugin(%s)' % trakt_manager_params)])
 			cm_append(['personal_manager', ('[B]Personal Lists Manager[/B]', 'RunPlugin(%s)' % personal_manager_params)])
@@ -252,7 +247,7 @@ class TVShows:
 				'fenlight.browse_recommended_params': browse_recommended_params,
 				'fenlight.browse_related_params': browse_related_params,
 				'fenlight.browse_more_like_this_params': browse_more_like_this_params,
-				'fenlight.browse_similar_params': browse_similar_params,
+				'fenlight.browse_similar_params': browse_recommended_params,
 				'fenlight.browse_in_trakt_list_params': browse_in_trakt_list_params,
 				'fenlight.trakt_manager_params': trakt_manager_params,
 				'fenlight.personal_manager_params': personal_manager_params,
@@ -267,9 +262,6 @@ class TVShows:
 		self.poster_empty, self.fanart_empty = kodi_utils.get_icon('box_office'), kodi_utils.addon_fanart()
 		self.current_date, self.current_time = get_datetime(), get_current_timestamp()
 		self.mpaa_region = settings.mpaa_region()
-		self.ai_model_active = settings.ai_model_active()
-		rpdb_info = settings.rpdb_info('tvshow')
-		self.rpdb_api_key, self.rpdb_format = rpdb_info['rpdb_api_key'], rpdb_info['rpdb_format']
 		self.all_episodes, self.open_extras = settings.default_all_episodes(), settings.media_open_action('tvshow') == 1
 		self.cm_sort_order = settings.cm_sort_order()
 		self.custom_cm_menu = self.cm_sort_order != settings.cm_default_order()

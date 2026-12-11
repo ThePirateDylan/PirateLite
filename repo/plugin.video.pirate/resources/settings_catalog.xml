@@ -1,0 +1,104 @@
+<?xml version='1.0' encoding='utf-8'?>
+<settings>
+    <category name="Accounts">
+        <row label="Trakt" account="trakt.user" description="Manage your account connection.">
+            <action label="Connect account" mode="trakt.trakt_authenticate" when="disconnected" />
+            <action label="Disconnect account" mode="trakt.trakt_revoke_authentication" when="connected" />
+        </row>
+        <row label="Real-Debrid" account="rd.token" description="Manage your account connection.">
+            <action label="Connect account" mode="real_debrid.authenticate" when="disconnected" />
+            <action label="Use account" mode="settings_manager.set_boolean" setting_id="rd.enabled" value="rd.enabled" toggle="true" when="connected" />
+            <action label="Disconnect account" mode="real_debrid.revoke_authentication" when="connected" />
+        </row>
+        <row label="AllDebrid" account="ad.token" description="Manage your account connection.">
+            <action label="Connect account" mode="alldebrid.authenticate" when="disconnected" />
+            <action label="Use account" mode="settings_manager.set_boolean" setting_id="ad.enabled" value="ad.enabled" toggle="true" when="connected" />
+            <action label="Disconnect account" mode="alldebrid.revoke_authentication" when="connected" />
+        </row>
+        <row label="Premiumize" account="pm.token" description="Manage your account connection.">
+            <action label="Connect account" mode="premiumize.authenticate" when="disconnected" />
+            <action label="Use account" mode="settings_manager.set_boolean" setting_id="pm.enabled" value="pm.enabled" toggle="true" when="connected" />
+            <action label="Disconnect account" mode="premiumize.revoke_authentication" when="connected" />
+        </row>
+        <row label="TorBox" account="tb.token" description="Manage your account connection.">
+            <action label="Connect account" mode="torbox.authenticate" when="disconnected" />
+            <action label="Use account" mode="settings_manager.set_boolean" setting_id="tb.enabled" value="tb.enabled" toggle="true" when="connected" />
+            <action label="Disconnect account" mode="torbox.revoke_authentication" when="connected" />
+        </row>
+        <row label="Easynews" account="easynews_user,easynews_password" description="Manage your login and source access.">
+            <action label="Use account" mode="settings_manager.set_boolean" setting_id="provider.easynews" value="provider.easynews" toggle="true" />
+            <action label="Change username" mode="settings_manager.set_string" setting_id="easynews_user" visible="[String.IsEqual(Window(10000).Property(fenlight.provider.easynews),true)]" />
+            <action label="Change password" mode="settings_manager.set_string" setting_id="easynews_password" visible="[String.IsEqual(Window(10000).Property(fenlight.provider.easynews),true)]" />
+        </row>
+    </category>
+    <category name="Media Sources">
+        <row label="External scrapers" mode="settings_manager.set_boolean" setting_id="provider.external" value="provider.external" toggle="true" description="Find sources through an installed scraper module." />
+        <row label="Scraper module" mode="external_scraper_choice" value="external_scraper.name" visible="[String.IsEqual(Window(10000).Property(fenlight.provider.external),true)]" description="Choose the module used to find external sources." />
+        <row label="Real-Debrid cloud" mode="settings_manager.set_boolean" setting_id="provider.rd_cloud" value="provider.rd_cloud" toggle="true" visible="[!String.IsEqual(Window(10000).Property(fenlight.rd.token),empty_setting)] + [String.IsEqual(Window(10000).Property(fenlight.rd.enabled),true)]" description="Include files already in your cloud." />
+        <row label="Real-Debrid cloud storage" mode="settings_manager.set_from_list" setting_id="store_resolved_to_cloud.real-debrid" value="store_resolved_to_cloud.real-debrid_name" visible="[!String.IsEqual(Window(10000).Property(fenlight.rd.token),empty_setting)] + [String.IsEqual(Window(10000).Property(fenlight.rd.enabled),true)]" description="Choose which resolved files to save to your cloud." />
+        <row label="Real-Debrid priority" mode="settings_manager.set_numeric" setting_id="rd.priority" value="rd.priority" visible="[!String.IsEqual(Window(10000).Property(fenlight.rd.token),empty_setting)] + [String.IsEqual(Window(10000).Property(fenlight.rd.enabled),true)]" description="Lower numbers put this provider earlier in the results." />
+        <row label="AllDebrid cloud" mode="settings_manager.set_boolean" setting_id="provider.ad_cloud" value="provider.ad_cloud" toggle="true" visible="[!String.IsEqual(Window(10000).Property(fenlight.ad.token),empty_setting)] + [String.IsEqual(Window(10000).Property(fenlight.ad.enabled),true)]" description="Include files already in your cloud." />
+        <row label="AllDebrid cloud storage" mode="settings_manager.set_from_list" setting_id="store_resolved_to_cloud.alldebrid" value="store_resolved_to_cloud.alldebrid_name" visible="[!String.IsEqual(Window(10000).Property(fenlight.ad.token),empty_setting)] + [String.IsEqual(Window(10000).Property(fenlight.ad.enabled),true)]" description="Choose which resolved files to save to your cloud." />
+        <row label="AllDebrid priority" mode="settings_manager.set_numeric" setting_id="ad.priority" value="ad.priority" visible="[!String.IsEqual(Window(10000).Property(fenlight.ad.token),empty_setting)] + [String.IsEqual(Window(10000).Property(fenlight.ad.enabled),true)]" description="Lower numbers put this provider earlier in the results." />
+        <row label="Premiumize cloud" mode="settings_manager.set_boolean" setting_id="provider.pm_cloud" value="provider.pm_cloud" toggle="true" visible="[!String.IsEqual(Window(10000).Property(fenlight.pm.token),empty_setting)] + [String.IsEqual(Window(10000).Property(fenlight.pm.enabled),true)]" description="Include files already in your cloud." />
+        <row label="Premiumize cloud storage" mode="settings_manager.set_from_list" setting_id="store_resolved_to_cloud.premiumize.me" value="store_resolved_to_cloud.premiumize.me_name" visible="[!String.IsEqual(Window(10000).Property(fenlight.pm.token),empty_setting)] + [String.IsEqual(Window(10000).Property(fenlight.pm.enabled),true)]" description="Choose which resolved files to save to your cloud." />
+        <row label="Premiumize priority" mode="settings_manager.set_numeric" setting_id="pm.priority" value="pm.priority" visible="[!String.IsEqual(Window(10000).Property(fenlight.pm.token),empty_setting)] + [String.IsEqual(Window(10000).Property(fenlight.pm.enabled),true)]" description="Lower numbers put this provider earlier in the results." />
+        <row label="TorBox cloud" mode="settings_manager.set_boolean" setting_id="provider.tb_cloud" value="provider.tb_cloud" toggle="true" visible="[!String.IsEqual(Window(10000).Property(fenlight.tb.token),empty_setting)] + [String.IsEqual(Window(10000).Property(fenlight.tb.enabled),true)]" description="Include files already in your cloud." />
+        <row label="TorBox cloud storage" mode="settings_manager.set_from_list" setting_id="store_resolved_to_cloud.torbox" value="store_resolved_to_cloud.torbox_name" visible="[!String.IsEqual(Window(10000).Property(fenlight.tb.token),empty_setting)] + [String.IsEqual(Window(10000).Property(fenlight.tb.enabled),true)]" description="Choose which resolved files to save to your cloud." />
+        <row label="TorBox priority" mode="settings_manager.set_numeric" setting_id="tb.priority" value="tb.priority" visible="[!String.IsEqual(Window(10000).Property(fenlight.tb.token),empty_setting)] + [String.IsEqual(Window(10000).Property(fenlight.tb.enabled),true)]" description="Lower numbers put this provider earlier in the results." />
+        <row label="Easynews sources" mode="settings_manager.set_boolean" setting_id="provider.easynews" value="provider.easynews" toggle="true" description="Include results from your Easynews account." />
+        <row label="Easynews priority" mode="settings_manager.set_numeric" setting_id="en.priority" value="en.priority" visible="[String.IsEqual(Window(10000).Property(fenlight.provider.easynews),true)] + [![String.IsEmpty(Window(10000).Property(fenlight.easynews_user)) + String.IsEmpty(Window(10000).Property(fenlight.easynews_password))]]" description="Lower numbers put Easynews earlier in the results." />
+        <row label="Local folder sources" mode="settings_manager.set_boolean" setting_id="provider.folders" value="provider.folders" toggle="true" description="Look for playable files in your media folders." />
+        <row label="Source folders" mode="sources_folders_choice" visible="[String.IsEqual(Window(10000).Property(fenlight.provider.folders),true)]" description="Choose which local folders to search." />
+        <row label="Local folder priority" mode="settings_manager.set_numeric" setting_id="folders.priority" value="folders.priority" visible="[String.IsEqual(Window(10000).Property(fenlight.provider.folders),true)]" description="Lower numbers put local files earlier in the results." />
+        <row label="Source sorting" mode="results_sorting_choice" value="results.sort_order_display" description="Choose how to order matching sources." />
+        <row label="Size sort direction" mode="settings_manager.set_from_list" setting_id="results.size_sort_direction" value="results.size_sort_direction_name" description="Order by file size within the selected sort." />
+        <row label="Size filtering method" mode="settings_manager.set_from_list" setting_id="results.filter_size_method" value="results.filter_size_method_name" description="Limit sources by connection speed or file size." />
+        <row label="Line speed (Mbit/s)" mode="settings_manager.set_numeric" setting_id="results.line_speed" value="results.line_speed" visible="[String.IsEqual(Window(10000).Property(fenlight.results.filter_size_method),1)]" description="Set the connection speed used to filter sources." />
+        <row label="Maximum movie size (MB)" mode="settings_manager.set_numeric" setting_id="results.movie_size_max" value="results.movie_size_max" visible="[String.IsEqual(Window(10000).Property(fenlight.results.filter_size_method),2)]" description="Set the largest movie file to include." />
+        <row label="Maximum episode size (MB)" mode="settings_manager.set_numeric" setting_id="results.episode_size_max" value="results.episode_size_max" visible="[String.IsEqual(Window(10000).Property(fenlight.results.filter_size_method),2)]" description="Set the largest episode file to include." />
+        <row label="Minimum movie size (MB)" mode="settings_manager.set_numeric" setting_id="results.movie_size_min" value="results.movie_size_min" visible="[String.IsEqual(Window(10000).Property(fenlight.results.filter_size_method),1) | String.IsEqual(Window(10000).Property(fenlight.results.filter_size_method),2)]" description="Set the smallest movie file to include." />
+        <row label="Minimum episode size (MB)" mode="settings_manager.set_numeric" setting_id="results.episode_size_min" value="results.episode_size_min" visible="[String.IsEqual(Window(10000).Property(fenlight.results.filter_size_method),1) | String.IsEqual(Window(10000).Property(fenlight.results.filter_size_method),2)]" description="Set the smallest episode file to include." />
+        <row label="HEVC sources" mode="settings_manager.set_from_list" setting_id="filter.hevc" value="filter.hevc_name" description="Choose how to handle HEVC video." />
+        <row label="3D sources" mode="settings_manager.set_from_list" setting_id="filter.3d" value="filter.3d_name" description="Choose how to handle stereoscopic video." />
+        <row label="Enhanced or upscaled sources" mode="settings_manager.set_from_list" setting_id="filter.enhanced_upscaled" value="filter.enhanced_upscaled_name" description="Choose how to handle enhanced video releases." />
+        <row label="Maximum HEVC source quality" mode="settings_manager.set_from_list" setting_id="filter.hevc.max_quality" value="filter.hevc.max_quality_name" visible="[String.IsEqual(Window(10000).Property(fenlight.filter.hevc),0) | String.IsEqual(Window(10000).Property(fenlight.filter.hevc),2)]" description="Limit HEVC resolution during source selection." />
+        <row label="Maximum HEVC autoplay quality" mode="settings_manager.set_from_list" setting_id="filter.hevc.max_autoplay_quality" value="filter.hevc.max_autoplay_quality_name" visible="[String.IsEqual(Window(10000).Property(fenlight.filter.hevc),0) | String.IsEqual(Window(10000).Property(fenlight.filter.hevc),2)]" description="Limit HEVC resolution during automatic playback." />
+        <row label="Audio exclusions" mode="audio_filters_choice" value="filter_audio" description="Exclude sources with selected audio formats." />
+        <row label="Movie source quality" mode="set_quality_choice" setting_id="results_quality_movie" value="results_quality_movie" visible="[String.IsEqual(Window(10000).Property(fenlight.auto_play_movie),false)]" description="Choose resolutions for manual source selection." />
+        <row label="Movie autoplay quality" mode="set_quality_choice" setting_id="autoplay_quality_movie" value="autoplay_quality_movie" visible="[String.IsEqual(Window(10000).Property(fenlight.auto_play_movie),true)]" description="Choose resolutions for automatic source selection." />
+        <row label="Episode source quality" mode="set_quality_choice" setting_id="results_quality_episode" value="results_quality_episode" visible="[String.IsEqual(Window(10000).Property(fenlight.auto_play_episode),false)]" description="Choose resolutions for manual source selection." />
+        <row label="Episode autoplay quality" mode="set_quality_choice" setting_id="autoplay_quality_episode" value="autoplay_quality_episode" visible="[String.IsEqual(Window(10000).Property(fenlight.auto_play_episode),true)]" description="Choose resolutions for automatic source selection." />
+    </category>
+    <category name="Playback">
+        <row label="Autoplay movies" mode="settings_manager.set_boolean" setting_id="auto_play_movie" value="auto_play_movie" toggle="true" description="Automatically select a source when you play a movie." />
+        <row label="Autoplay episodes" mode="settings_manager.set_boolean" setting_id="auto_play_episode" value="auto_play_episode" toggle="true" description="Automatically select a source when you play an episode." />
+        <row label="Autoplay next episode" mode="settings_manager.set_boolean" setting_id="autoplay_next_episode" value="autoplay_next_episode" toggle="true" visible="[String.IsEqual(Window(10000).Property(fenlight.auto_play_episode),true)]" description="Continue to the next episode when playback ends." />
+        <row label="Resume movies" mode="settings_manager.set_from_list" setting_id="auto_resume_movie" value="auto_resume_movie_name" description="Choose how movies use a saved playback position." />
+        <row label="Resume episodes" mode="settings_manager.set_from_list" setting_id="auto_resume_episode" value="auto_resume_episode_name" description="Choose how episodes use a saved playback position." />
+        <row label="Automatically enable subtitles" mode="settings_manager.set_boolean" setting_id="playback.auto_enable_subs" value="playback.auto_enable_subs" toggle="true" description="Turn on available subtitles when playback begins." />
+        <row label="Post-credits scene alerts" mode="settings_manager.set_boolean" setting_id="stinger_alert.show" value="stinger_alert.show" toggle="true" description="Show an alert for movies with scenes during or after the credits." />
+    </category>
+    <category name="Content">
+        <row label="Hide watched items in widgets" mode="settings_manager.set_boolean" setting_id="widget_hide_watched" value="widget_hide_watched" toggle="true" description="Hide titles you have already watched from Pirate widgets." />
+    </category>
+    <category name="Downloads">
+        <row label="Movies" mode="settings_manager.set_path" setting_id="movie_download_directory" value="movie_download_directory" description="Choose where to save downloaded movies." />
+        <row label="TV shows" mode="settings_manager.set_path" setting_id="tvshow_download_directory" value="tvshow_download_directory" description="Choose where to save downloaded episodes." />
+        <row label="Premium files" mode="settings_manager.set_path" setting_id="premium_download_directory" value="premium_download_directory" description="Choose where to save premium downloads." />
+        <row label="Images" mode="settings_manager.set_path" setting_id="image_download_directory" value="image_download_directory" description="Choose where to save downloaded artwork." />
+    </category>
+    <category name="System">
+        <row label="Setup Wizard" mode="setup_wizard" description="Review your accounts, scraper and playback setup." />
+        <row label="Kodi version" description="Installed on this device." info="System.BuildVersion" />
+        <row label="Free storage" description="Available space reported by Kodi." info="System.FreeSpace" />
+    </category>
+    <category name="Maintenance">
+        <row label="Pirate Maintenance" description="Open the maintenance tools and choose a cleanup task." builtin="RunScript(script.pirate.maintenance)" requires="script.pirate.maintenance" />
+    </category>
+    <category name="About">
+        <row label="The Pirate Streaming" description="Installed add-on version." info="System.AddonVersion(plugin.video.pirate)" />
+        <row label="Release notes" description="Read the changelog for this and earlier releases." document="resources/text/changelog.txt" />
+        <row label="Credits" description="Project maintainers, upstream developers and contributors." document="resources/text/credits.txt" />
+    </category>
+</settings>

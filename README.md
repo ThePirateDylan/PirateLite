@@ -45,15 +45,15 @@ Kodi with Python 3 add-on support is required. A remote, controller or keyboard 
 2. Select **None** and enter:
 
    ```text
-   https://thepiratedylan.github.io/thepiratestreaming/
+   https://kodipirate.github.io/thepiratestreaming/
    ```
 
 3. Name the source **The Pirate Streaming** and select **OK**.
 4. Go to **Settings > System > Add-ons** and enable **Unknown sources**.
 5. Open **Add-ons > Add-on browser > Install from zip file**.
-6. Select **The Pirate Streaming** and install `repository.pirate-1.0.9.zip`.
+6. Select **The Pirate Streaming** and install `repository.pirate-1.0.10.zip`.
 
-Alternatively, [download the repository ZIP](repository.pirate-1.0.9.zip) and install it manually.
+Alternatively, [download the repository ZIP](repository.pirate-1.0.10.zip) and install it manually.
 
 ### Skin
 
@@ -77,6 +77,8 @@ Allow the guide to finish its initial preparation. Back up your skin configurati
 
 ## Updating
 
+The repository ID remains `repository.pirate`. Existing installs can check The Pirate Repo for updates. If the repository stops refreshing, install the new repository ZIP over the existing one. Replace the old File manager source with the URL above. Account settings stay in their existing add-on profiles.
+
 Updates are available through The Pirate Repo. When an update includes both the video add-on and skin, update both and restart Kodi.
 
 Individual add-on ZIP files can also be installed manually. The GitHub source archive is not an installable Kodi add-on.
@@ -91,9 +93,9 @@ Individual add-on ZIP files can also be installed manually. The GitHub source ar
 
 ## Issues and feature requests
 
-- [Report a bug](https://github.com/ThePirateDylan/thepiratestreaming/issues/new?template=01_bug_report.yml)
-- [Request a feature](https://github.com/ThePirateDylan/thepiratestreaming/issues/new?template=02_feature_request.yml)
-- [View existing issues](https://github.com/ThePirateDylan/thepiratestreaming/issues)
+- [Report a bug](https://github.com/KodiPirate/thepiratestreaming/issues/new?template=01_bug_report.yml)
+- [Request a feature](https://github.com/KodiPirate/thepiratestreaming/issues/new?template=02_feature_request.yml)
+- [View existing issues](https://github.com/KodiPirate/thepiratestreaming/issues)
 
 Check existing issues before posting. Include your device, Kodi version, affected add-on version and steps to reproduce the problem.
 
@@ -107,11 +109,13 @@ Please report issues specific to The Pirate here, not in the upstream repositori
 
 ## Credits
 
+Maintained by [KodiPirate](https://github.com/KodiPirate). See [project credits](docs/UPSTREAM.md) for the original developers, fonts and tools.
+
 - **TikiPeter** — FenLight
 - **AnonyMouse** — FenLightAM
 - **BINGIE Mod team** — Skin base
 - **kittmaster** — Kodi Texture Tool
-- **Team Kodi** — Kodi and Android TV GUI sounds
+- **Team Kodi** — Kodi
 - **Goldenfreddy0703 and drinfernoo** — Repository structure and examples
 - **peno64** — Repository URL assistance
 

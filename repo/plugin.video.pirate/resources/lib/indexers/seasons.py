@@ -88,8 +88,6 @@ def build_season_list(params):
 	current_date = get_datetime()
 	cm_sort_order = settings.cm_sort_order()
 	custom_cm_menu = cm_sort_order != settings.cm_default_order()
-	rpdb_info = settings.rpdb_info('tvshow')
-	rpdb_api_key, rpdb_format = rpdb_info['rpdb_api_key'], rpdb_info['rpdb_format']
 	use_name = settings.use_season_name()
 	meta = tvshow_meta('tmdb_id', params['tmdb_id'], settings.tmdb_api_key(), settings.mpaa_region(), current_date)
 	meta_get = meta.get
@@ -99,10 +97,7 @@ def build_season_list(params):
 	cast = meta_get('short_cast', []) or meta_get('cast', []) or []
 	mpaa, votes, trailer, studio, country = meta_get('mpaa'), meta_get('votes'), str(meta_get('trailer')), meta_get('studio'), meta_get('country')
 	episode_run_time, season_data, total_seasons = meta_get('duration'), meta_get('season_data'), meta_get('total_seasons')
-	if rpdb_api_key:
-		try: show_poster = meta_get('rpdb_poster') % rpdb_api_key + rpdb_format
-		except: show_poster = meta_get('poster') or poster_empty
-	else: show_poster = meta_get('poster') or poster_empty
+	show_poster = meta_get('poster') or poster_empty
 	show_fanart = meta_get('fanart') or fanart_empty
 	show_clearlogo, show_landscape = meta_get('clearlogo') or '', meta_get('landscape') or ''
 	custom_order = params.get('custom_order', None)

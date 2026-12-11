@@ -1,0 +1,9 @@
+The Pirate video add-on is maintained by KodiPirate.
+Based on Fen Light AM by AnonyMouse and Fen Light by Tikipeter.
+
+The maintainer records that the upstream projects invited forks. The archived Fen Light AM 2.1.22 package identifies both authors and supplies no add-on-wide license text. Existing file-level notices apply.
+
+Segno is distributed under the BSD 3-Clause License. See resources/lib/segno/LICENSE.
+Original Pirate branding, boot video and audio are copyright The Pirate Streaming. All rights reserved for those assets.
+
+Source and upstream acknowledgments: https://github.com/KodiPirate/thepiratestreaming

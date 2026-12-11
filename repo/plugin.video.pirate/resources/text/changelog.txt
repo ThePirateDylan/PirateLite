@@ -1,3 +1,17 @@
+[COLOR dodgerblue][B]Version 2.2.114 - Setup and repository migration[/B][/COLOR]
+- First-time setup covers Trakt, source accounts and scraper configuration. Reopen it from Settings to change an existing setup.
+- Updated repository and support links for the KodiPirate account.
+
+[COLOR dodgerblue][B]Version 2.2.112 - Settings navigation[/B][/COLOR]
+- Select a category to browse its settings. Back returns to that category in the sidebar.
+- The focused control has a brighter border. Project and upstream credits are available under About.
+
+[COLOR dodgerblue][B]Version 2.2.111 - Settings[/B][/COLOR]
+- Reorganized Settings into nine categories with continuous scrolling and direct access to account connections, source filters and playback preferences.
+- Kodi handles repository updates. Startup no longer rewrites the installed manifest or restarts the add-on to change its icon.
+- Saved Similar Titles shortcuts now use TMDb recommendations. Listings use the original poster artwork.
+- The new menu reads existing settings and account connections. Post-credits alerts remain off by default.
+
 [COLOR dodgerblue][B]Version 2.2.109 - Media options and TV Guide[/B][/COLOR]
 - New Episodes for You follows favorite TV shows. Long-press a suggestion to stop following it, or choose shows in Tools.
 - Sync complete Trakt watched history, progress and lists across devices.

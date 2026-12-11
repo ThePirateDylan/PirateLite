@@ -7,7 +7,8 @@ import xbmc
 import xbmcaddon
 import xbmcgui
 
-from resources.lib.maintenance import cleanup_is_busy, run_startup_cleanup
+from resources.lib.maintenance import (CleanupCancelled, check_storage, cleanup_is_busy,
+                                       report, run_startup_cleanup, startup_needs_consent)
 
 
 ADDON_ID = "script.pirate.maintenance"
@@ -28,70 +29,59 @@ def _apply_startup_defaults(addon):
     addon.setSetting("startup_policy_migrated", "true")
 
 
-def kodi_is_busy():
-    return cleanup_is_busy(automatic=True)
-
-
 def run():
     addon = xbmcaddon.Addon(ADDON_ID)
     monitor = xbmc.Monitor()
     _apply_startup_defaults(addon)
-
-    if not addon.getSettingBool("startup_cleanup"):
-        log("startup cleanup is disabled in settings")
-        return
-
-    log("startup cleanup is enabled; waiting for Kodi startup to settle")
     if monitor.waitForAbort(STARTUP_DELAY):
         return
 
-    deadline = time.time() + MAX_IDLE_WAIT
-    while not monitor.abortRequested() and kodi_is_busy():
-        if time.time() >= deadline:
-            log("startup cleanup skipped because Kodi did not become idle")
+    startup = addon.getSettingBool("startup_cleanup")
+    deadline = time.monotonic() + MAX_IDLE_WAIT
+    next_scan = 0
+    while not monitor.abortRequested():
+        now = time.monotonic()
+        if startup and now >= deadline:
+            startup = False
+            log("Startup cleanup deferred until next launch")
+        if (startup or now >= next_scan) and not cleanup_is_busy(automatic=True):
+            if now >= next_scan:
+                try:
+                    if addon.getSettingBool("storage_monitor"):
+                        check_storage(monitor)
+                    next_scan = now + 6 * 3600
+                except CleanupCancelled:
+                    next_scan = now + 60
+                except Exception as exc:
+                    log("Storage check failed: %s" % exc, xbmc.LOGWARNING)
+                    next_scan = now + 6 * 3600
+            if startup and addon.getSettingBool("startup_cleanup"):
+                consent = addon.getSettingBool("startup_consent")
+                if not consent and xbmc.getCondVisibility("Window.IsActive(home)") and not cleanup_is_busy(True):
+                    if not startup_needs_consent(monitor):
+                        startup = False
+                        if not monitor.abortRequested():
+                            xbmcgui.Dialog().notification(addon.getAddonInfo("name"), addon.getLocalizedString(32034),
+                                                          addon.getAddonInfo("icon"), 4000, False)
+                        continue
+                    prompt = 32051 if addon.getSettingBool("startup_clear_artwork") else 32044
+                    choice = xbmcgui.Dialog().select(addon.getLocalizedString(prompt), [
+                        addon.getLocalizedString(32045), addon.getLocalizedString(32046),
+                        addon.getLocalizedString(32047)])
+                    if choice == 0:
+                        addon.setSetting("startup_consent", "true")
+                        consent = True
+                    elif choice == 2:
+                        addon.setSetting("startup_cleanup", "false")
+                    startup = consent
+                if consent:
+                    startup = False
+                    result = run_startup_cleanup(addon.getSettingBool("startup_clear_artwork"), monitor)
+                    report(result, startup=True)
+            else:
+                startup = False
+        if monitor.waitForAbort(10 if startup else max(10, min(300, next_scan - now))):
             return
-        if monitor.waitForAbort(10):
-            return
-
-    if monitor.abortRequested():
-        return
-
-    clear_artwork = addon.getSettingBool("startup_clear_artwork")
-    try:
-        result = run_startup_cleanup(
-            include_artwork=clear_artwork,
-            monitor=monitor,
-        )
-        if result["cancelled"]:
-            log("startup cleanup stopped because Kodi became busy or is shutting down")
-            return
-        log(
-            "startup cleanup finished: %d temporary files, %d packages, "
-            "%d artwork entries, %d errors"
-            % (
-                result["temp_files"],
-                result["package_files"],
-                result["artwork_entries"],
-                len(result["errors"]),
-            )
-        )
-        for error in result["errors"]:
-            log("startup cleanup detail: %s" % error, xbmc.LOGWARNING)
-        if result["errors"]:
-            message = addon.getLocalizedString(32031)
-        elif result["temp_files"] or result["package_files"] or result["artwork_entries"]:
-            message = addon.getLocalizedString(32035)
-        else:
-            message = addon.getLocalizedString(32034)
-        xbmcgui.Dialog().notification(
-            addon.getAddonInfo("name"),
-            message,
-            addon.getAddonInfo("icon"),
-            4000,
-            False,
-        )
-    except Exception as exc:
-        log("startup cleanup failed: %s" % exc, xbmc.LOGERROR)
 
 
 if __name__ == "__main__":

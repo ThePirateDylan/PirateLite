@@ -220,7 +220,7 @@
         <focusedcolor>$INFO[Skin.String(ButtonFocusTextColor)]</focusedcolor>
         <disabledcolor>$INFO[Skin.String(GeneralTextColor)]</disabledcolor>
 		<texturenofocus></texturenofocus>
-		<texturefocus colordiffuse="PirateSelection" border="10">diffuse/panel.png</texturefocus>
+		<texturefocus border="12">pirate-depth/focus.png</texturefocus>
     </include>
 
     <include name="DialogListNF">
@@ -287,7 +287,7 @@
         <focusedcolor>$INFO[Skin.String(ButtonFocusTextColor)]</focusedcolor>
         <disabledcolor>$INFO[Skin.String(GeneralTextColor)]</disabledcolor>
         <pulseonselect>false</pulseonselect>
-        <texturefocus colordiffuse="PirateSelection" border="10">diffuse/panel.png</texturefocus>
+        <texturefocus border="12">pirate-depth/focus.png</texturefocus>
     </include>
     <include name="KeyBoardKey">
         <height>70</height>
@@ -300,7 +300,7 @@
         <focusedcolor>$INFO[Skin.String(ButtonFocusTextColor)]</focusedcolor>
         <disabledcolor>$INFO[Skin.String(GeneralTextColor)]</disabledcolor>
         <pulseonselect>false</pulseonselect>
-        <texturefocus colordiffuse="PirateSelection" border="10">diffuse/panel.png</texturefocus>
+        <texturefocus border="12">pirate-depth/focus.png</texturefocus>
         <texturenofocus colordiffuse="$INFO[Skin.String(ButtonColor)]" border="10">diffuse/panel.png</texturenofocus>
      </include>
     <include name="KeyBoardKeyRadio">
@@ -950,7 +950,7 @@
 				<onclick>$PARAM[onclick]</onclick>
 				<wrapmultiline>$PARAM[wrapmultiline]</wrapmultiline>
 				<align>center</align>
-				<texturefocus border="15" colordiffuse="PirateSelection">diffuse/panel.png</texturefocus>
+				<texturefocus border="12">pirate-depth/focus.png</texturefocus>
 				<texturenofocus/>
 				<visible>$PARAM[visible]</visible>
 				<enable>$PARAM[enable]</enable>

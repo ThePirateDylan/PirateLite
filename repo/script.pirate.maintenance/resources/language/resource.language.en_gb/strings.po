@@ -15,8 +15,8 @@ msgid "Clean now"
 msgstr "Clean now"
 
 msgctxt "#32002"
-msgid "Choose full manual cleanup or refresh only Pirate add-on artwork."
-msgstr "Choose full manual cleanup or refresh only Pirate add-on artwork."
+msgid "Review package and thumbnail storage or choose a cleanup task."
+msgstr "Review package and thumbnail storage or choose a cleanup task."
 
 msgctxt "#32003"
 msgid "Clean old temporary files and packages at startup"
@@ -137,3 +137,67 @@ msgstr "Startup check complete: nothing to clean"
 msgctxt "#32035"
 msgid "Startup cleanup completed"
 msgstr "Startup cleanup completed"
+
+msgctxt "#32036"
+msgid "Installer packages: %d ZIPs (%s)"
+msgstr "Installer packages: %d ZIPs (%s)"
+
+msgctxt "#32037"
+msgid "Thumbnails: %d files (%s)"
+msgstr "Thumbnails: %d files (%s)"
+
+msgctxt "#32038"
+msgid "(partial count)"
+msgstr "(partial count)"
+
+msgctxt "#32039"
+msgid "Review cleanup in Pirate Maintenance."
+msgstr "Review cleanup in Pirate Maintenance."
+
+msgctxt "#32040"
+msgid "Remove cached installer ZIPs older than seven days? Recent downloads will be kept."
+msgstr "Remove cached installer ZIPs older than seven days? Recent downloads will be kept."
+
+msgctxt "#32041"
+msgid "Clear cached thumbnails? Kodi will download or recreate artwork as needed."
+msgstr "Clear cached thumbnails? Kodi will download or recreate artwork as needed."
+
+msgctxt "#32042"
+msgid "Refresh the cached icons and artwork for Pirate add-ons?"
+msgstr "Refresh the cached icons and artwork for Pirate add-ons?"
+
+msgctxt "#32043"
+msgid "Recommend cleanup when package or thumbnail storage is high"
+msgstr "Recommend cleanup when package or thumbnail storage is high"
+
+msgctxt "#32044"
+msgid "Allow startup cleanup of old temporary files and installer ZIPs?"
+msgstr "Allow startup cleanup of old temporary files and installer ZIPs?"
+
+msgctxt "#32045"
+msgid "Allow on this and future startups"
+msgstr "Allow on this and future startups"
+
+msgctxt "#32046"
+msgid "Skip this time"
+msgstr "Skip this time"
+
+msgctxt "#32047"
+msgid "Turn off startup cleanup"
+msgstr "Turn off startup cleanup"
+
+msgctxt "#32048"
+msgid "Package warning (number of ZIPs)"
+msgstr "Package warning (number of ZIPs)"
+
+msgctxt "#32049"
+msgid "Package warning (MiB)"
+msgstr "Package warning (MiB)"
+
+msgctxt "#32050"
+msgid "Thumbnail warning (MiB)"
+msgstr "Thumbnail warning (MiB)"
+
+msgctxt "#32051"
+msgid "Allow startup cleanup of old temporary files, installer ZIPs and all cached artwork?"
+msgstr "Allow startup cleanup of old temporary files, installer ZIPs and all cached artwork?"

@@ -2,7 +2,6 @@
 from caches.settings_cache import get_setting, set_setting, default_setting_values
 from modules.kodi_utils import translate_path, get_property
 from modules.kodi_utils import logger
-from modules.update_safety import is_private_development_build
 
 def tmdb_api_key():
 	return get_setting('fenlight.tmdb_api', '')
@@ -61,16 +60,6 @@ def download_directory(media_type):
 								None: 'fenlight.premium_download_directory', 'None': False}
 	return translate_path(get_setting(download_directories_dict[media_type]))
 
-def ai_model_active():
-	if get_setting('fenlight.google_api', 'empty_setting') not in (None, 'None', '', 'empty_setting'): return True
-	if get_setting('fenlight.groq_api', 'empty_setting') not in (None, 'None', '', 'empty_setting'): return True
-	return False
-
-def ai_model_order():
-	return get_setting('fenlight.ai_model.order', 'gemini-2.5-flash-lite,llama-3.3-70b-versatile,gemma-3-27b-it,llama-3.1-8b-instant').split(',')
-
-def ai_model_limit():
-	return max(1, int(get_setting('fenlight.ai_model.limit', '10')))
 
 def show_unaired_watchlist():
 	return get_setting('fenlight.show_unaired_watchlist', 'true') == 'true'
@@ -245,12 +234,13 @@ def extras_enabled():
 
 def extras_order():
 	setting = get_setting('fenlight.extras.order', '2000,2050,2051,2052,2053,2054,2055,2056,2057,2058,2059,2060,2061,2062')
-	if setting in ('', None, 'noop', []): return []
+	if setting in ('', None, 'noop', []): return [2050]
 	split_setting = setting.split(',')
-	return [int(i) for i in split_setting]
+	return [int(i) for i in split_setting if i != '2055'] or [2050]
 
 def recommend_service():
-	return int(get_setting('fenlight.recommend_service', '0'))
+	provider = get_setting('fenlight.recommend_service', '0')
+	return int(provider) if provider in ('1', '3') else 0
 
 def recommend_seed():
 	return int(get_setting('fenlight.recommend_seed', '5'))
@@ -353,8 +343,6 @@ def scraping_settings():
 def external_cache_check():
 	return get_setting('fenlight.external.cache_check') == 'true'
 
-def omdb_api_key():
-	return get_setting('fenlight.omdb_api', 'empty_setting')
 
 def default_all_episodes():
 	return int(get_setting('fenlight.default_all_episodes', '0'))
@@ -424,12 +412,6 @@ def nextep_sort_key():
 def nextep_sort_direction():
 	return int(get_setting('fenlight.nextep.sort_order', '0')) == 0
 
-def update_delay():
-	return int(get_setting('fenlight.update.delay', '45'))
-
-def update_action():
-	if is_private_development_build(): return 3
-	return int(get_setting('fenlight.update.action', '2'))
 
 def rescrape_settings():
 	rescrapes = [('cache_ignored', '1', '0'), ('imdb_year', '0', '1'), ('with_all', '0', '2'), ('episode_group', '0', '3'), ('ignore_filters', '0', '4')]
@@ -458,11 +440,6 @@ def cm_sort_order():
 def cm_default_order():
 	return {i: c for c, i in enumerate(default_setting_values('context_menu.order')['setting_default'].split(','))}
 
-def rpdb_info(media_type):
-	if media_type == 'extras': active = extras_enable_item_ratings()
-	else: active = int(get_setting('fenlight.rpdb_enabled', '0')) in {'movie': (1, 3), 'tvshow': (2, 3)}[media_type]
-	if active: return {'rpdb_api_key': get_setting('fenlight.rpdb_api'), 'rpdb_format': get_setting('fenlight.rpdb_format')}
-	else: return {'rpdb_api_key': None, 'rpdb_format': None}
 
 def use_season_name():
 	return get_setting('fenlight.use_season_name', 'false') == 'true'

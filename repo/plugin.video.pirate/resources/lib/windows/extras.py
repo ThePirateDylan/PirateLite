@@ -2,7 +2,7 @@
 from threading import Thread
 from datetime import datetime, timedelta
 from windows.base_window import BaseDialog, window_manager, window_player
-from apis import tmdb_api, imdb_api, omdb_api, ai_api, trakt_api
+from apis import tmdb_api, imdb_api, trakt_api
 from indexers import dialogs, people
 from indexers.images import Images
 from modules import kodi_utils, settings, watched_status
@@ -15,11 +15,10 @@ from modules.episode_tools import EpisodeTools
 
 class Extras(BaseDialog):
 	button_ids = (10, 11, 12, 13, 14, 15, 16, 17, 2050)
-	plot_id, cast_id, recommended_id, related_id, more_like_this_id, ai_similar_id, reviews_id, comments_id, trivia_id = 2050, 2051, 2052, 2053, 2054, 2055, 2056, 2057, 2058
+	plot_id, cast_id, recommended_id, related_id, more_like_this_id, reviews_id, comments_id, trivia_id = 2050, 2051, 2052, 2053, 2054, 2056, 2057, 2058
 	blunders_id, parentsguide_id, in_lists_id, videos_id, year_id, genres_id, networks_id, collection_id = 2059, 2060, 2061, 2062, 2063, 2064, 2065, 2066
 	parentsguide_icons = {'Sex & Nudity': kodi_utils.get_icon('sex_nudity'), 'Violence & Gore': kodi_utils.get_icon('violence'), 'Profanity': kodi_utils.get_icon('bad_language'),
 							'Alcohol, Drugs & Smoking': kodi_utils.get_icon('drugs_alcohol'), 'Frightening & Intense Scenes': kodi_utils.get_icon('horror')}
-	meta_ratings_values = (('Meta', 'metascore', 1), ('Tom/Critic', 'tomatometer', 2), ('Tom/User', 'tomatousermeter', 3), ('IMDb', 'imdb', 4), ('TMDb', 'tmdb', 5))
 	media_alert = 'Press Info Button for [B]More Info[/B]'
 	actor_alert = 'Press Context Button for [B]Search[/B]'
 	list_alert = 'Press Context Button To [B]Like/Unlike List[/B]'
@@ -27,7 +26,7 @@ class Extras(BaseDialog):
 	def __init__(self, *args, **kwargs):
 		BaseDialog.__init__(self, *args)
 		self.control_id = None
-		self.items_list_ids = (self.recommended_id, self.related_id, self.more_like_this_id, self.ai_similar_id, self.year_id,
+		self.items_list_ids = (self.recommended_id, self.related_id, self.more_like_this_id, self.year_id,
 								self.genres_id, self.networks_id, self.collection_id)
 		self.text_list_ids = (self.reviews_id, self.trivia_id, self.blunders_id, self.parentsguide_id, self.comments_id)
 		self.open_folder_list_ids = (self.in_lists_id,)
@@ -36,8 +35,8 @@ class Extras(BaseDialog):
 		self.button_label_values = kodi_utils.extras_button_label_values()
 		self.set_starting_constants(kwargs)
 		self.set_properties()
-		self.tasks = (self.set_artwork, self.set_infoline1, self.set_infoline2, self.make_ratings, self.make_cast, self.make_recommended, self.make_related,
-					self.make_more_like_this, self.make_ai_similar, self.make_imdb_extras, self.make_comments, self.make_in_lists, self.make_videos, self.make_year,
+		self.tasks = (self.set_artwork, self.set_infoline1, self.set_infoline2, self.make_cast, self.make_recommended, self.make_related,
+					self.make_more_like_this, self.make_imdb_extras, self.make_comments, self.make_in_lists, self.make_videos, self.make_year,
 					self.make_genres, self.make_network, self.make_collection)
 
 	def onInit(self):
@@ -123,33 +122,6 @@ class Extras(BaseDialog):
 				self.close()
 			except: return
 
-	def make_ratings(self, win_prop=4000):
-		data, current_settings = self.get_omdb_ratings()
-		final_ratings = []
-		if not current_settings: return
-		if len(data) == 1: return
-		if len(current_settings) == 1:
-			try:
-				data = data[next((i[1] for i in self.meta_ratings_values if i[0] == current_settings[0]))]
-				rating = data['rating']
-				if rating in ('', '%'): return
-				if data['rating'] in ('', '%'): return
-				return self.set_infoline1(rating_data=data)
-			except: return
-		elif win_prop == 4000: self.set_infoline1(remove_rating=True)
-		for check, prop, _id in self.meta_ratings_values:
-			try:
-				if check not in current_settings: continue
-				rating = data[prop]['rating']
-				if rating in ('', '%'): continue
-				final_ratings.append({'prop': prop, '_id': _id, 'rating': rating, 'icon': data[prop]['icon']})
-			except: pass
-		if not final_ratings: return
-		if len(final_ratings) == 1: return self.set_infoline1(rating_data=final_ratings[0])
-		for item in final_ratings:
-			self.setProperty('%s_rating' % item['prop'], 'true')
-			self.set_label(win_prop + item['_id'], item['rating'])
-			self.set_image(win_prop + 100 + item['_id'], 'fenlight_flags/ratings/%s' % item['icon'])
 
 	def make_plot_and_tagline(self):
 		self.plot = self.meta_get('tvshow_plot', '') or self.meta_get('plot', '') or ''
@@ -204,10 +176,7 @@ class Extras(BaseDialog):
 			try:
 				details = function('trakt_dict', item, self.tmdb_api_key, self.mpaa_region, self.current_date, current_time=None)
 				poster = details['poster']
-				if self.rpdb_api_key and poster:
-					try: poster = details['rpdb_poster'] % self.rpdb_api_key + self.rpdb_format
-					except: pass
-				elif not poster: poster = self.empty_poster
+				if not poster: poster = self.empty_poster
 				listitem = self.make_listitem()
 				listitem.setProperty('name', details['title'])
 				listitem.setProperty('release_date', details['year'])
@@ -237,10 +206,7 @@ class Extras(BaseDialog):
 				details = function('imdb_id', item, self.tmdb_api_key, self.mpaa_region, self.current_date, current_time=None)					
 				listitem = self.make_listitem()
 				poster = details['poster']
-				if self.rpdb_api_key and poster:
-					try: poster = details['rpdb_poster'] % self.rpdb_api_key + self.rpdb_format
-					except: pass
-				elif not poster: poster = self.empty_poster
+				if not poster: poster = self.empty_poster
 				listitem.setProperty('name', details['title'])
 				listitem.setProperty('release_date', details['year'])
 				listitem.setProperty('vote_average', '%.1f' % details['rating'])
@@ -261,38 +227,6 @@ class Extras(BaseDialog):
 		self.item_action_dict[self.more_like_this_id] = 'tmdb_id'
 		self.add_items(self.more_like_this_id, item_list)
 
-	def make_ai_similar(self):
-		if not self.ai_similar_id in self.enabled_lists: return
-		def builder(position, item):
-			try:
-				details = function('tmdb_id', item['id'], self.tmdb_api_key, self.mpaa_region, self.current_date, current_time=None)					
-				listitem = self.make_listitem()
-				poster = details['poster']
-				if self.rpdb_api_key and poster:
-					try: poster = details['rpdb_poster'] % self.rpdb_api_key + self.rpdb_format
-					except: pass
-				elif not poster: poster = self.empty_poster
-				listitem.setProperty('name', details['title'])
-				listitem.setProperty('release_date', details['year'])
-				listitem.setProperty('vote_average', '%.1f' % details['rating'])
-				listitem.setProperty('thumbnail', poster)
-				listitem.setProperty('tmdb_id', str(details['tmdb_id']))
-				listitem.setProperty('info_alert', self.media_alert)
-				item_list_append((listitem, position))
-			except: pass
-		try:
-			data = ai_api.ai_similar('%s|%s' % (self.media_type, self.tmdb_id))['results']
-			function = movie_meta if self.media_type == 'movie' else tvshow_meta
-			item_list = []
-			item_list_append = item_list.append
-			threads = list(make_thread_list_enumerate(builder, data))
-			[i.join() for i in threads]
-			item_list.sort(key=lambda k: k[1])
-			item_list = [i[0] for i in item_list]
-			self.setProperty('ai_similar.number', 'x%s' % len(item_list))
-			self.item_action_dict[self.ai_similar_id] = 'tmdb_id'
-			self.add_items(self.ai_similar_id, item_list)
-		except: pass
 
 	def make_reviews(self, all_reviews):
 		if not self.reviews_id in self.enabled_lists: return
@@ -503,14 +437,6 @@ class Extras(BaseDialog):
 			self.add_items(self.collection_id, item_list)
 		except: pass
 
-	def get_omdb_ratings(self):
-		if not self.display_extra_ratings: return None, None
-		current_settings = settings.extras_enabled_ratings()
-		if not current_settings: return None, None
-		data = self.meta_get('extra_ratings', None) or omdb_api.fetch_ratings_info(self.meta, self.omdb_api)
-		if not data: return None, None
-		if data['tmdb']['rating'] == '' and self.rating is not None: data['tmdb']['rating'] = self.rating
-		return data, current_settings
 
 	def get_release_year(self, release_data):
 		try:
@@ -607,11 +533,7 @@ class Extras(BaseDialog):
 				listitem = self.make_listitem()
 				year = self.get_release_year(item[release_key])
 				poster = 'https://image.tmdb.org/t/p/%s%s' % ('w300', item['poster_path']) if item['poster_path'] else ''
-				if self.rpdb_api_key and poster:
-					media = 'movie' if self.media_type == 'movie' else 'series'
-					try: poster = 'https://api.ratingposterdb.com/%s/tmdb/poster-default/%s-%s.jpg?fallback=true' % (self.rpdb_api_key, media, str(item['id'])) + self.rpdb_format
-					except: pass
-				elif not poster: poster = self.empty_poster
+				if not poster: poster = self.empty_poster
 				listitem.setProperties({'name': item[name_key], 'release_date': year, 'vote_average': '%.1f' % item['vote_average'],
 										'thumbnail': poster, 'tmdb_id': str(tmdb_id), 'info_alert': self.media_alert})
 				append(tmdb_id)
@@ -718,10 +640,7 @@ class Extras(BaseDialog):
 		self.close()
 
 	def show_similar(self):
-		self.close_all()
-		mode = 'build_movie_list' if self.media_type == 'movie' else 'build_tvshow_list'
-		self.selected = self.folder_runner({'mode': mode, 'action': 'ai_similar', 'key_id': '%s|%s' % (self.media_type, self.tmdb_id), 'name': 'Similar based on %s' % self.title})
-		self.close()
+		return self.show_recommended()
 
 	def show_reviews(self):
 		if not self.all_reviews: return self.notification('No Reviews')
@@ -841,11 +760,8 @@ class Extras(BaseDialog):
 		self.tmdb_id, self.imdb_id = self.meta_get('tmdb_id'), self.meta_get('imdb_id')
 		self.folder_runner = kodi_utils.activate_window if self.is_external == 'true' else kodi_utils.container_update
 		self.enabled_lists, self.enable_scrollbars = settings.extras_enabled(), settings.extras_enable_scrollbars()
-		self.tmdb_api_key, self.omdb_api, self.mpaa_region = settings.tmdb_api_key(), settings.omdb_api_key(), settings.mpaa_region()
-		self.display_extra_ratings = self.imdb_id and self.omdb_api not in ('empty_setting', '') and settings.extras_enable_extra_ratings()
+		self.tmdb_api_key, self.mpaa_region = settings.tmdb_api_key(), settings.mpaa_region()
 		self.title, self.year, self.rootname = self.meta_get('title'), str(self.meta_get('year')), self.meta_get('rootname')
-		rpdb_info = settings.rpdb_info('extras')
-		self.rpdb_api_key, self.rpdb_format = rpdb_info['rpdb_api_key'], rpdb_info['rpdb_format']
 		self.poster = self.meta_get('poster') or self.empty_poster
 		self.fanart = self.meta_get('fanart') or self.addon_fanart
 		self.clearlogo = self.meta_get('clearlogo') or ''
@@ -863,7 +779,7 @@ class Extras(BaseDialog):
 		self.set_home_property('window_theme.extras', self.get_home_property('window_theme'))
 		self.setProperty('media_type', self.media_type), self.setProperty('title', self.title), self.setProperty('year', self.year), self.setProperty('plot', self.plot)
 		self.setProperty('genre', ', '.join(self.genre)), self.setProperty('network', ', '.join(self.network)), self.setProperty('enable_scrollbars', self.enable_scrollbars)
-		self.setProperty('display_extra_ratings', 'true' if self.display_extra_ratings else 'false')
+		self.setProperty('display_extra_ratings', 'false')
 
 	def make_status_infoline(self):
 		status_str = self.status

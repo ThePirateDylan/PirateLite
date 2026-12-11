@@ -181,6 +181,7 @@
                 <focusedlayout height="84" width="696" condition="Control.HasFocus(5250)">
                     <include content="PirateSeasonCard">
                         <param name="tint">ffffffff</param>
+                        <param name="texture">pirate-depth/focus.png</param>
                         <param name="name">$INFO[ListItem.Label]</param>
                         <param name="count">$VAR[View525TotalEpisodes]</param>
                     </include>

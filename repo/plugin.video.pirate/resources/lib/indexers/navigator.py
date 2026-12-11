@@ -231,12 +231,9 @@ class Navigator:
 		if get_setting('fenlight.use_viewtypes', 'true') == 'true' and not get_setting('fenlight.manual_viewtypes', 'false') == 'true':
 			self.add({'mode': 'navigator.set_view_modes'}, 'Set Views', 'settings2')
 		self.add({'mode': 'navigator.changelog_utils'}, 'Changelog & Log Utils', 'settings2')
-		self.add({'mode': 'new_episode_follows_choice', 'isFolder': 'false'}, 'Choose Shows for New Episodes', 'settings2')
 		self.add({'mode': 'build_next_episode_manager'}, 'TV Shows Progress Manager', 'settings2')
 		self.add({'mode': 'navigator.shortcut_folders'}, 'Shortcut Folders Manager', 'settings2')
 		self.add({'mode': 'navigator.maintenance'}, 'Database & Cache Maintenance', 'settings2')
-		self.add({'mode': 'navigator.update_utils'}, 'Update Utilities', 'settings2')
-		self.add({'mode': 'language_invoker_choice', 'isFolder': 'false'}, 'Toggle Language Invoker (ADVANCED!!)', 'settings2')
 		self.end_directory()
 
 	def maintenance(self):
@@ -273,9 +270,10 @@ class Navigator:
 		self.end_directory()
 
 	def update_utils(self):
-		self.add({'mode': 'updater.update_check', 'isFolder': 'false'}, 'Check For Updates', 'github')
-		self.add({'mode': 'updater.rollback_check', 'isFolder': 'false'}, 'Rollback to a Previous Version', 'github')
-		self.add({'mode': 'updater.get_changes', 'isFolder': 'false'}, 'Check Online Version Changelog', 'github')
+		# Saved shortcuts to the former updater now use Kodi's repository updates.
+		from modules.update_safety import block_private_updates
+		if not block_private_updates(k):
+			k.execute_builtin('ActivateWindow(AddonBrowser,addons://outdated/,return)')
 		self.end_directory()
 
 	def changelog_utils(self):
@@ -535,9 +533,9 @@ class Navigator:
 		recommend_type = s.recommend_service()
 		menu_type = self.params_get('menu_type')
 		action_dict = {'movie':
-		{'mode': 'build_movie_list', 'action': {0: 'tmdb_movies_recommendations', 1: 'imdb_more_like_this', 2: 'ai_similar', 3: 'trakt_movies_related'}, 'media_type': 'movie'},
+		{'mode': 'build_movie_list', 'action': {0: 'tmdb_movies_recommendations', 1: 'imdb_more_like_this', 3: 'trakt_movies_related'}, 'media_type': 'movie'},
 						'tvshow':
-		{'mode': 'build_tvshow_list', 'action': {0: 'tmdb_tv_recommendations', 1: 'imdb_more_like_this', 2: 'ai_similar', 3: 'trakt_tv_related'}, 'media_type': 'episode'}}
+		{'mode': 'build_tvshow_list', 'action': {0: 'tmdb_tv_recommendations', 1: 'imdb_more_like_this', 3: 'trakt_tv_related'}, 'media_type': 'episode'}}
 		action_params = action_dict[menu_type]
 		mode, action, media_type = action_params['mode'], action_params['action'][recommend_type], action_params['media_type']
 		recently_watched = get_recently_watched(media_type)
@@ -545,10 +543,10 @@ class Navigator:
 		for item in recently_watched:
 			if media_type == 'movie':
 				name = item['title']
-				key_id = item['media_id'] if recommend_type in (0, 1, 3) else 'movie|%s' % item['media_id']
+				key_id = item['media_id']
 			else:
 				name = '%s - %sx%s' % (item['title'], str(item['season']), str(item['episode']))
-				key_id = item['media_ids']['tmdb'] if recommend_type in (0, 1, 3) else 'tvshow|%s' % item['media_ids']['tmdb']
+				key_id = item['media_ids']['tmdb']
 			params = {'mode': mode, 'action': action, 'key_id': key_id, 'name': 'Because You Watched %s' % name}
 			if recommend_type == 1: params['get_imdb'] = 'true'
 			self.add(params, name, 'because_you_watched')

@@ -1,0 +1,7 @@
+The Pirate Skin is maintained by KodiPirate.
+Based on Titan by marcelveldt, Titan BINGIE by cartman.dos, and BINGIE MOD
+by AchillesPunks, HugoL, matke and contributors. See LICENSE.
+Original Pirate branding and boot video: copyright The Pirate Streaming.
+All rights reserved for those assets. Font notices are in fonts/.
+Upstream: https://github.com/AchillesPunks/skin.titan.bingie.mod
+          https://github.com/ntls2000/skin.bingie

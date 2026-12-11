@@ -16,10 +16,16 @@ def sys_exit_check(query=''):
 
 def routing(sys):
 	params = dict(parse_qsl(sys.argv[2][1:], keep_blank_values=True))
+	return dispatch(params)
+
+def dispatch(params):
 	mode = params.get('mode', 'navigator.main')
 	if 'navigator.' in mode:
 		from indexers.navigator import Navigator
 		return exec('Navigator(params).%s()' % mode.split('.')[1])
+	elif mode == 'setup_wizard':
+		from windows.setup_wizard import show_wizard
+		return show_wizard(params.get('entry') == 'startup')
 	elif mode.startswith('tvguide.'):
 		from indexers import tv_guide
 		action = mode.split('.', 1)[1]
@@ -45,6 +51,10 @@ def routing(sys):
 	elif 'playback.' in mode:
 		from modules.kodi_utils import player_check
 		return player_check(mode, params)
+	elif mode in ('rpdb_poster_format_choice', 'ai_model_order_choice', 'language_invoker_choice', 'addon_icon_choice'):
+		# Bookmarked controls from older settings windows now open the current one.
+		from modules.kodi_utils import open_settings
+		return open_settings()
 	elif 'choice' in mode:
 		from indexers import dialogs
 		return exec('dialogs.%s(params)' % mode)
@@ -224,13 +234,6 @@ def routing(sys):
 		elif mode == 'torbox.delete':
 			from indexers.torbox import tb_delete
 			return tb_delete(params.get('folder_id'), params.get('media_type'))
-	elif 'tmdblist_api' in mode:
-		if mode == 'tmdblist_api.authenticate':
-			from apis.tmdblist_api import TMDbListAPI
-			return TMDbListAPI().auth()
-		elif mode == 'tmdblist_api.revoke_authentication':
-			from apis.tmdblist_api import TMDbListAPI
-			return TMDbListAPI().revoke()
 	elif '_cache' in mode:
 		from caches import base_cache
 		if mode == 'clear_cache':
@@ -258,9 +261,11 @@ def routing(sys):
 	elif 'downloader.' in mode:
 		from modules import downloader
 		return exec('downloader.%s(params)' % mode.split('.')[1])
-	elif 'updater' in mode:
-		from modules import updater
-		return exec('updater.%s()' % mode.split('.')[1])
+	elif mode.startswith('updater.'):
+		from modules import kodi_utils
+		from modules.update_safety import block_private_updates
+		if not block_private_updates(kodi_utils):
+			kodi_utils.execute_builtin('ActivateWindow(AddonBrowser,addons://outdated/,return)')
 	##EXTRA modes##
 	elif mode == 'set_view':
 		from modules.kodi_utils import set_view

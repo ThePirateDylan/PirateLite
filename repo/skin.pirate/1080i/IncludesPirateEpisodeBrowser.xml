@@ -85,6 +85,7 @@
     </include>
     <include name="PirateSeasonCard">
         <param name="tint" default="ff668095" />
+        <param name="texture" default="pirate-depth/sidebar-selector.png" />
         <param name="name" default="$INFO[ListItem.Label]" />
         <param name="count" default="" />
         <definition>
@@ -93,7 +94,7 @@
                 <top>0</top>
                 <width>696</width>
                 <height>72</height>
-                <texture border="12" colordiffuse="$PARAM[tint]">pirate-depth/sidebar-selector.png</texture>
+                <texture border="12" colordiffuse="$PARAM[tint]">$PARAM[texture]</texture>
             </control>
             <control type="label">
                 <left>24</left>
@@ -245,28 +246,28 @@
             <top>0</top>
             <width>1064</width>
             <height>4</height>
-            <texture colordiffuse="PirateEdge">colors/color_white.png</texture>
+            <texture colordiffuse="PirateFocusEdge">colors/color_white.png</texture>
         </control>
         <control type="image">
             <left>0</left>
             <top>220</top>
             <width>1064</width>
             <height>4</height>
-            <texture colordiffuse="PirateEdge">colors/color_white.png</texture>
+            <texture colordiffuse="PirateFocusEdge">colors/color_white.png</texture>
         </control>
         <control type="image">
             <left>0</left>
             <top>4</top>
             <width>4</width>
             <height>216</height>
-            <texture colordiffuse="PirateEdge">colors/color_white.png</texture>
+            <texture colordiffuse="PirateFocusEdge">colors/color_white.png</texture>
         </control>
         <control type="image">
             <left>1060</left>
             <top>4</top>
             <width>4</width>
             <height>216</height>
-            <texture colordiffuse="PirateEdge">colors/color_white.png</texture>
+            <texture colordiffuse="PirateFocusEdge">colors/color_white.png</texture>
         </control>
     </include>
 </includes>

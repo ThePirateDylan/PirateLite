@@ -414,7 +414,7 @@
                     <font>font12</font> <!-- FENLIGHT_26 -->
                    <textcolor>fff2f7ff</textcolor>
                     <focusedcolor>fff2f7ff</focusedcolor>
-                    <texturefocus colordiffuse="ff075bba" border="30">fenlight_common/circle.png</texturefocus>
+                    <texturefocus border="12">pirate-settings/focus.png</texturefocus>
                     <texturenofocus colordiffuse="ff0b2340" border="30">fenlight_common/circle.png</texturenofocus>
                     <align>center</align>
                     <textoffsetx>0</textoffsetx>
@@ -431,7 +431,7 @@
                     <font>font12</font> <!-- FENLIGHT_26 -->
                    <textcolor>fff2f7ff</textcolor>
                     <focusedcolor>fff2f7ff</focusedcolor>
-                    <texturefocus colordiffuse="ff075bba" border="30">fenlight_common/circle.png</texturefocus>
+                    <texturefocus border="12">pirate-settings/focus.png</texturefocus>
                     <texturenofocus colordiffuse="ff0b2340" border="30">fenlight_common/circle.png</texturenofocus>
                     <align>center</align>
                     <textoffsetx>0</textoffsetx>
@@ -448,7 +448,7 @@
                     <font>font12</font> <!-- FENLIGHT_26 -->
                    <textcolor>fff2f7ff</textcolor>
                     <focusedcolor>fff2f7ff</focusedcolor>
-                    <texturefocus colordiffuse="ff075bba" border="30">fenlight_common/circle.png</texturefocus>
+                    <texturefocus border="12">pirate-settings/focus.png</texturefocus>
                     <texturenofocus colordiffuse="ff0b2340" border="30">fenlight_common/circle.png</texturenofocus>
                     <align>center</align>
                     <textoffsetx>0</textoffsetx>

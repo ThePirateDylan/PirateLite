@@ -25,6 +25,8 @@
         <property name="widgetTags" tag="property" attribute="name|widgetTags" value="disable">WidgetTagOverlayDisable</property>
         <property name="widgetTags">WidgetTagOverlayDisable</property>
         <property name="widgetStyle" tag="label" value="Continue Watching Shows">landscape</property>
+        <property name="widgetStyle" tag="label" value="New Episodes For You">landscape</property>
+        <property name="widgetStyle" tag="label" value="New Episodes">landscape</property>
         <property name="widgetStyle" tag="label" value="Continue Watching (TV)">landscape</property>
         <property name="widgetStyle" tag="label" value="Top Rated TV Shows of All Time">landscape</property>
         <property name="widgetStyle" tag="label" value="Binge-Worthy Shows">landscape</property>

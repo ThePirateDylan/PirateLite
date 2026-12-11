@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="repository.pirate" name="The Pirate Repo" version="1.0.9" provider-name="ThePirateDylan">
+<addon id="repository.pirate" name="The Pirate Repo" version="1.0.10" provider-name="KodiPirate">
     <extension point="xbmc.addon.repository" name="The Pirate Repo">
         <dir>
-            <info compressed="false">https://raw.githubusercontent.com/ThePirateDylan/thepiratestreaming/main/repo/zips/addons.xml</info>
-            <checksum>https://raw.githubusercontent.com/ThePirateDylan/thepiratestreaming/main/repo/zips/addons.xml.md5</checksum>
-            <datadir zip="true">https://raw.githubusercontent.com/ThePirateDylan/thepiratestreaming/main/repo/zips/</datadir>
+            <info compressed="false">https://raw.githubusercontent.com/KodiPirate/thepiratestreaming/main/repo/zips/addons.xml</info>
+            <checksum>https://raw.githubusercontent.com/KodiPirate/thepiratestreaming/main/repo/zips/addons.xml.md5</checksum>
+            <datadir zip="true">https://raw.githubusercontent.com/KodiPirate/thepiratestreaming/main/repo/zips/</datadir>
         </dir>
     </extension>
     <extension point="xbmc.addon.metadata">
@@ -12,6 +12,7 @@
         <description>Update repository for The Pirate add-ons and supporting components.</description>
         <disclaimer>Use At Your Own Risk!</disclaimer>
         <platform>all</platform>
+        <source>https://github.com/KodiPirate/thepiratestreaming/tree/main/repo/repository.pirate</source>
         <assets>
             <icon>pirate-branding-20261125-icon.png</icon>
         <fanart>pirate-branding-20261125-fanart.jpg</fanart>

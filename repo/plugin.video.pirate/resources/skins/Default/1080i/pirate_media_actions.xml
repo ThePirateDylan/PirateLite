@@ -57,7 +57,7 @@
                     <textcolor>FFEEF5FF</textcolor>
                     <focusedcolor>FFFFFFFF</focusedcolor>
                     <disabledcolor>FF8396A8</disabledcolor>
-                    <texturefocus border="12">special://skin/media/pirate-depth/sidebar-selector.png</texturefocus>
+                    <texturefocus border="12">pirate-settings/focus.png</texturefocus>
                     <texturenofocus border="12" colordiffuse="FF7792AA">special://skin/media/pirate-depth/sidebar-selector.png</texturenofocus>
                 </control>
                 <control type="button" id="22">
@@ -70,7 +70,7 @@
                     <textcolor>FFEEF5FF</textcolor>
                     <focusedcolor>FFFFFFFF</focusedcolor>
                     <disabledcolor>FF8396A8</disabledcolor>
-                    <texturefocus border="12">special://skin/media/pirate-depth/sidebar-selector.png</texturefocus>
+                    <texturefocus border="12">pirate-settings/focus.png</texturefocus>
                     <texturenofocus border="12" colordiffuse="FF7792AA">special://skin/media/pirate-depth/sidebar-selector.png</texturenofocus>
                 </control>
                 <control type="button" id="23">
@@ -83,7 +83,7 @@
                     <textcolor>FFEEF5FF</textcolor>
                     <focusedcolor>FFFFFFFF</focusedcolor>
                     <disabledcolor>FF8396A8</disabledcolor>
-                    <texturefocus border="12">special://skin/media/pirate-depth/sidebar-selector.png</texturefocus>
+                    <texturefocus border="12">pirate-settings/focus.png</texturefocus>
                     <texturenofocus border="12" colordiffuse="FF7792AA">special://skin/media/pirate-depth/sidebar-selector.png</texturenofocus>
                 </control>
                 <control type="button" id="24">
@@ -96,7 +96,7 @@
                     <textcolor>FFEEF5FF</textcolor>
                     <focusedcolor>FFFFFFFF</focusedcolor>
                     <disabledcolor>FF8396A8</disabledcolor>
-                    <texturefocus border="12">special://skin/media/pirate-depth/sidebar-selector.png</texturefocus>
+                    <texturefocus border="12">pirate-settings/focus.png</texturefocus>
                     <texturenofocus border="12" colordiffuse="FF7792AA">special://skin/media/pirate-depth/sidebar-selector.png</texturenofocus>
                 </control>
                 <control type="button" id="25">
@@ -110,7 +110,7 @@
                     <textcolor>FFEEF5FF</textcolor>
                     <focusedcolor>FFFFFFFF</focusedcolor>
                     <disabledcolor>FF8396A8</disabledcolor>
-                    <texturefocus border="12">special://skin/media/pirate-depth/sidebar-selector.png</texturefocus>
+                    <texturefocus border="12">pirate-settings/focus.png</texturefocus>
                     <texturenofocus border="12" colordiffuse="FF7792AA">special://skin/media/pirate-depth/sidebar-selector.png</texturenofocus>
                 </control>
             </control>

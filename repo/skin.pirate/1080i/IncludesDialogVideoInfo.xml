@@ -357,7 +357,7 @@
                                 </include>
 								<textcolor>$INFO[Skin.String(BingieButtonTextColor)]</textcolor>
 								<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
-								<texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+								<texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 								<texturenofocus/>
 								<height>52</height>
 								<width>224</width>
@@ -386,7 +386,7 @@
                                 </include>
 								<textcolor>$INFO[Skin.String(BingieButtonTextColor)]</textcolor>
 								<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
-								<texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+								<texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 								<texturenofocus/>
 								<height>52</height>
 								<width>224</width>
@@ -414,7 +414,7 @@
                                 </include>
 								<textcolor>$INFO[Skin.String(BingieButtonTextColor)]</textcolor>
 								<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
-								<texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+								<texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 								<texturenofocus/>
 								<height>52</height>
 								<width>224</width>
@@ -443,7 +443,7 @@
                                 </include>
 								<textcolor>$INFO[Skin.String(BingieButtonTextColor)]</textcolor>
 								<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
-								<texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+								<texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 								<texturenofocus/>
 								<height>52</height>
 								<width>224</width>
@@ -473,7 +473,7 @@
                                 </include>
 								<textcolor>$INFO[Skin.String(BingieButtonTextColor)]</textcolor>
 								<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
-								<texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+								<texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 								<texturenofocus/>
 								<height>52</height>
 								<width>224</width>
@@ -523,7 +523,7 @@
                                 </include>
 								<textcolor>$INFO[Skin.String(BingieButtonTextColor)]</textcolor>
 								<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
-								<texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+								<texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 								<texturenofocus/>
 								<height>52</height>
 								<width>224</width>
@@ -551,7 +551,7 @@
                                 </include>
 								<textcolor>$INFO[Skin.String(BingieButtonTextColor)]</textcolor>
 								<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
-								<texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+								<texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 								<texturenofocus/>
                                 <label>$LOCALIZE[20410]</label>
 								<height>52</height>
@@ -594,7 +594,7 @@
                                 </include>
 								<textcolor>$INFO[Skin.String(BingieButtonTextColor)]</textcolor>
 								<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
-								<texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+								<texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 								<texturenofocus/>
 								<aligny>center</aligny>
 								<align>left</align>
@@ -624,7 +624,7 @@
                                 </include>
 								<textcolor>$INFO[Skin.String(BingieButtonTextColor)]</textcolor>
 								<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
-								<texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+								<texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 								<texturenofocus/>
                                 <label>[CAPITALIZE]$LOCALIZE[31534][/CAPITALIZE]</label>
                              	<height>52</height>
@@ -652,7 +652,7 @@
                                 </include>
 								<textcolor>$INFO[Skin.String(BingieButtonTextColor)]</textcolor>
 								<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
-								<texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+								<texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 								<texturenofocus/>
                                 <label>[CAPITALIZE]$LOCALIZE[31534][/CAPITALIZE]</label>
 								<height>52</height>
@@ -680,7 +680,7 @@
                                 </include>
 								<textcolor>$INFO[Skin.String(BingieButtonTextColor)]</textcolor>
 								<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
-								<texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+								<texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 								<texturenofocus/>
                                 <label>$LOCALIZE[31126]</label>
                              	<height>52</height>
@@ -708,7 +708,7 @@
                                 </include>
 								<textcolor>$INFO[Skin.String(BingieButtonTextColor)]</textcolor>
 								<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
-								<texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+								<texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 								<texturenofocus/>
                                 <label>$LOCALIZE[31153]</label>
                              	<height>52</height>
@@ -734,7 +734,7 @@
                                 </include>
 								<textcolor>$INFO[Skin.String(BingieButtonTextColor)]</textcolor>
 								<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
-								<texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+								<texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 								<texturenofocus/>
                                 <label>[CAPITALIZE]$LOCALIZE[31187][/CAPITALIZE]</label>
 								<height>52</height>
@@ -762,7 +762,7 @@
                                 </include>
 								<textcolor>$INFO[Skin.String(BingieButtonTextColor)]</textcolor>
 								<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
-								<texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+								<texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 								<texturenofocus/>
                                 <label>$LOCALIZE[31094]</label>
 								<height>52</height>
@@ -788,7 +788,7 @@
 								</include>
 								<textcolor>$INFO[Skin.String(BingieButtonTextColor)]</textcolor>
 								<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
-								<texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+								<texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 								<texturenofocus/>
 								<height>52</height>
                                 <width>224</width>
@@ -813,7 +813,7 @@
 								</include>
 								<textcolor>$INFO[Skin.String(BingieButtonTextColor)]</textcolor>
 								<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
-								<texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+								<texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 								<texturenofocus/>
 								<height>52</height>
                                 <width>224</width>
@@ -840,7 +840,7 @@
 								</include>
 								<textcolor>$INFO[Skin.String(BingieButtonTextColor)]</textcolor>
 								<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
-								<texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+								<texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 								<texturenofocus/>
 								<height>52</height>
                                 <width>224</width>
@@ -865,7 +865,7 @@
 								</include>
 								<textcolor>$INFO[Skin.String(BingieButtonTextColor)]</textcolor>
 								<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
-								<texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+								<texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 								<texturenofocus/>
 								<height>52</height>
                                 <width>224</width>
@@ -1433,7 +1433,7 @@
                     <radioposy>36</radioposy>
                     <radiowidth>28</radiowidth>
                     <radioheight>28</radioheight>
-                    <texturefocus border="12" colordiffuse="ffffffff">pirate-depth/sidebar-selector.png</texturefocus>
+                    <texturefocus border="12">pirate-depth/focus.png</texturefocus>
                     <texturenofocus border="12" colordiffuse="ff7792aa">pirate-depth/sidebar-selector.png</texturenofocus>
                     <onback>Dialog.Close(movieinformation)</onback>
                     <scroll>false</scroll>
@@ -1468,7 +1468,7 @@
                     <radioposy>36</radioposy>
                     <radiowidth>28</radiowidth>
                     <radioheight>28</radioheight>
-                    <texturefocus border="12" colordiffuse="ffffffff">pirate-depth/sidebar-selector.png</texturefocus>
+                    <texturefocus border="12">pirate-depth/focus.png</texturefocus>
                     <texturenofocus border="12" colordiffuse="ff7792aa">pirate-depth/sidebar-selector.png</texturenofocus>
                     <onback>Dialog.Close(movieinformation)</onback>
                     <scroll>false</scroll>
@@ -1503,7 +1503,7 @@
                     <radioposy>36</radioposy>
                     <radiowidth>28</radiowidth>
                     <radioheight>28</radioheight>
-                    <texturefocus border="12" colordiffuse="ffffffff">pirate-depth/sidebar-selector.png</texturefocus>
+                    <texturefocus border="12">pirate-depth/focus.png</texturefocus>
                     <texturenofocus border="12" colordiffuse="ff7792aa">pirate-depth/sidebar-selector.png</texturenofocus>
                     <onback>Dialog.Close(movieinformation)</onback>
                     <scroll>false</scroll>
@@ -1537,7 +1537,7 @@
                     <radioposy>36</radioposy>
                     <radiowidth>28</radiowidth>
                     <radioheight>28</radioheight>
-                    <texturefocus border="12" colordiffuse="ffffffff">pirate-depth/sidebar-selector.png</texturefocus>
+                    <texturefocus border="12">pirate-depth/focus.png</texturefocus>
                     <texturenofocus border="12" colordiffuse="ff7792aa">pirate-depth/sidebar-selector.png</texturenofocus>
                     <onback>Dialog.Close(movieinformation)</onback>
                     <scroll>false</scroll>
@@ -1566,7 +1566,7 @@
                     <radioposy>36</radioposy>
                     <radiowidth>28</radiowidth>
                     <radioheight>28</radioheight>
-                    <texturefocus border="12" colordiffuse="ffffffff">pirate-depth/sidebar-selector.png</texturefocus>
+                    <texturefocus border="12">pirate-depth/focus.png</texturefocus>
                     <texturenofocus border="12" colordiffuse="ff7792aa">pirate-depth/sidebar-selector.png</texturenofocus>
                     <onback>Dialog.Close(movieinformation)</onback>
                     <scroll>false</scroll>
@@ -1613,7 +1613,7 @@
                     <radioposy>36</radioposy>
                     <radiowidth>28</radiowidth>
                     <radioheight>28</radioheight>
-                    <texturefocus border="12" colordiffuse="ffffffff">pirate-depth/sidebar-selector.png</texturefocus>
+                    <texturefocus border="12">pirate-depth/focus.png</texturefocus>
                     <texturenofocus border="12" colordiffuse="ff7792aa">pirate-depth/sidebar-selector.png</texturenofocus>
                     <onback>Dialog.Close(movieinformation)</onback>
                     <scroll>false</scroll>
@@ -1638,7 +1638,7 @@
                     <radioposy>36</radioposy>
                     <radiowidth>28</radiowidth>
                     <radioheight>28</radioheight>
-                    <texturefocus border="12" colordiffuse="ffffffff">pirate-depth/sidebar-selector.png</texturefocus>
+                    <texturefocus border="12">pirate-depth/focus.png</texturefocus>
                     <texturenofocus border="12" colordiffuse="ff7792aa">pirate-depth/sidebar-selector.png</texturenofocus>
                     <onback>Dialog.Close(movieinformation)</onback>
                     <scroll>false</scroll>
@@ -1672,7 +1672,7 @@
                     <radioposy>36</radioposy>
                     <radiowidth>28</radiowidth>
                     <radioheight>28</radioheight>
-                    <texturefocus border="12" colordiffuse="ffffffff">pirate-depth/sidebar-selector.png</texturefocus>
+                    <texturefocus border="12">pirate-depth/focus.png</texturefocus>
                     <texturenofocus border="12" colordiffuse="ff7792aa">pirate-depth/sidebar-selector.png</texturenofocus>
                     <onback>Dialog.Close(movieinformation)</onback>
                     <scroll>false</scroll>
@@ -3535,7 +3535,7 @@
 		<textcolor>$INFO[Skin.String(BingieButtonTextColor)]</textcolor>
 		<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
 		<texturenofocus/>
-        <texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+        <texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
     </include>
 	
 	<include name="Bingie_InfoDialog_Trailer_Button_Default_Defs">
@@ -3549,7 +3549,7 @@
 		<textcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</textcolor>
 		<focusedcolor>$INFO[Skin.String(BingieSecondaryButtonFocusTextColor)]</focusedcolor>
 		<texturenofocus/>
-        <texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+        <texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
     </include>
 	
 	<include name="Bingie_InfoDialog_Button_Default_Defs2">

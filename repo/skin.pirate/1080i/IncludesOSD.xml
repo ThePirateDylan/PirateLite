@@ -1130,7 +1130,7 @@
 			  <altlabel>$LOCALIZE[206]</altlabel>
 			  <font>Reg26</font>
 			  <textwidth>160</textwidth>
-			  <texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+			  <texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 			  <texturenofocus border="10" background="true" colordiffuse="$INFO[Skin.String(ViewDetailsBorderUnfocusColor)]">bingie/border/default_button_focus.png</texturenofocus>
 			  <usealttexture>Skin.HasSetting(EnableOSDCrewInfo)</usealttexture>
 			  <alttexturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</alttexturefocus>
@@ -2038,7 +2038,7 @@
 			  <label>$LOCALIZE[486]$INFO[Playlist.Repeat, : ]</label>
 			  <font>Reg26</font>
 			  <textwidth>160</textwidth>
-			  <texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+			  <texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 			  <texturenofocus border="10" background="true" colordiffuse="$INFO[Skin.String(ViewDetailsBorderUnfocusColor)]">bingie/border/default_button_focus.png</texturenofocus>
 			  <onclick>PlayerControl(Repeat)</onclick>
 			  <visible>!Playlist.IsRepeatOne + !Playlist.IsRepeat</visible>
@@ -2049,7 +2049,7 @@
 			  <label>$LOCALIZE[486]$INFO[Playlist.Repeat, : ]</label>
 			  <font>Reg26</font>
 			  <textwidth>160</textwidth>
-			  <texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+			  <texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 			  <texturenofocus border="10" background="true" colordiffuse="$INFO[Skin.String(ViewDetailsBorderUnfocusColor)]">bingie/border/default_button_focus.png</texturenofocus>
 			  <visible>Playlist.IsRepeatOne</visible>
 			  <onclick>PlayerControl(Repeat)</onclick>
@@ -2060,7 +2060,7 @@
 			  <label>$LOCALIZE[486]$INFO[Playlist.Repeat, : ]</label>
 			  <font>Reg26</font>
 			  <textwidth>160</textwidth>
-			  <texturefocus  border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+			  <texturefocus  border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 			  <texturenofocus border="10" background="true" colordiffuse="$INFO[Skin.String(ViewDetailsBorderUnfocusColor)]">bingie/border/default_button_focus.png</texturenofocus>
 			  <visible>Playlist.IsRepeat</visible>
 			  <onclick>PlayerControl(Repeat)</onclick>
@@ -2074,7 +2074,7 @@
 			  <onup>200</onup>
 			  <font>Reg26</font>
 			  <textwidth>160</textwidth>
-			  <texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+			  <texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 			  <texturenofocus border="10" background="true" colordiffuse="$INFO[Skin.String(ViewDetailsBorderUnfocusColor)]">bingie/border/default_button_focus.png</texturenofocus>
 			  <usealttexture>Playlist.IsRandom</usealttexture>
 			  <alttexturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</alttexturefocus>
@@ -2115,7 +2115,7 @@
 			  <altlabel>$LOCALIZE[15067]</altlabel>
 			  <font>Reg26</font>
 			  <textwidth>160</textwidth>
-			  <texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+			  <texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 			  <texturenofocus border="10" background="true" colordiffuse="$INFO[Skin.String(ViewDetailsBorderUnfocusColor)]">bingie/border/default_button_focus.png</texturenofocus>
 			  <usealttexture>Skin.HasSetting(EnableOSDCastInfo)</usealttexture>
 			  <alttexturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</alttexturefocus>
@@ -2132,7 +2132,7 @@
 			  <altlabel>$LOCALIZE[15067]</altlabel>
 			  <font>Reg26</font>
 			  <textwidth>160</textwidth>
-			  <texturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</texturefocus>
+			  <texturefocus border="10" background="true" colordiffuse="PirateFocusEdge">bingie/border/default_button_focus.png</texturefocus>
 			  <texturenofocus border="10" background="true" colordiffuse="$INFO[Skin.String(ViewDetailsBorderUnfocusColor)]">bingie/border/default_button_focus.png</texturenofocus>
 			  <usealttexture>Skin.HasSetting(EnableOSDCrewInfo)</usealttexture>
 			  <alttexturefocus border="10" background="true" colordiffuse="PirateSelection">bingie/border/default_button_focus.png</alttexturefocus>

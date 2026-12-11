@@ -1,4 +1,4 @@
-<addon id="plugin.video.pirate" name="The Pirate Streaming" provider-name="The Pirate Dylan" version="2.2.109">
+<addon id="plugin.video.pirate" name="The Pirate Streaming" provider-name="KodiPirate" version="2.2.114">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="script.module.pil" version="1.1.7"/>
@@ -15,11 +15,12 @@
         <description lang="en">Main media add-on for The Pirate, providing browsing and playback through your configured services and helpers.</description>
         <platform>all</platform>
 		<disclaimer lang="en">The author of this addon does not host any of the content which is found and has no affiliation with any of the content providers.</disclaimer>
-        <license/>
+        <license>Fen Light terms unconfirmed. See NOTICE.txt for component licenses.</license>
+        <source>https://github.com/KodiPirate/thepiratestreaming/tree/main/repo/plugin.video.pirate</source>
         <assets>
             <icon>pirate-branding-20261125-icon.png</icon>
             <fanart>pirate-branding-20261125-fanart.jpg</fanart>
         </assets>
-        <news>Long-press a movie or episode for source selection, watched status and playback progress. TV Guide channels can load independently. Guide preparation pauses during playback, and scheduled channels request their start position before playback.</news>
+        <news>Settings scrolls within each category. About includes full project credits. Settings now groups account connections, sources, playback and downloads in one scrolling list. Existing preferences and connections carry over.</news>
     </extension>
 </addon>

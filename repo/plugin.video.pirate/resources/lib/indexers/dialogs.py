@@ -28,14 +28,6 @@ def window_theme_choice(params):
 	set_setting('window_theme', window_theme_opacity + window_theme)
 	set_setting('window_theme_contrast', window_theme_contrast)
 
-def rpdb_poster_format_choice(params):
-	choices = [{'name': 'default', 'value': ''}, {'name': 'blocks', 'value': '&theme=blocks'}, {'name': 'rounded', 'value': '&theme=rounded-blocks'}]
-	list_items = [{'line1': i['name'], 'icon': kodi_utils.get_icon('rpdb_%s' % i['name'], 'rpdb_posters', 'jpg')} for i in choices]
-	kwargs = {'items': json.dumps(list_items)}
-	choice = kodi_utils.select_dialog(choices, **kwargs)
-	if choice == None: return
-	set_setting('rpdb_format', choice['value'])
-	set_setting('rpdb_format_name', choice['name'])
 
 def navigate_to_page_choice(params):
 	def _builder():
@@ -67,62 +59,6 @@ def list_display_order_choice(params):
 	set_setting('%s.list_sort_name' % info['setting'], choice[0])
 	set_setting('%s.list_sort' % info['setting'], choice[1])
 
-def language_invoker_choice(params):
-	from xml.dom.minidom import parse as mdParse
-	kodi_utils.close_all_dialog()
-	addon_xml = kodi_utils.translate_path('special://home/addons/plugin.video.pirate/addon.xml')
-	root = mdParse(addon_xml)
-	invoker_instance = root.getElementsByTagName('reuselanguageinvoker')[0].firstChild
-	current_invoker_setting = invoker_instance.data
-	new_value = {'true': 'false', 'false': 'true'}[current_invoker_setting]
-	if not kodi_utils.confirm_dialog(text='Turn [B]Reuse Langauage Invoker[/B] %s?' % ('On' if new_value == 'true' else 'Off')): return
-	invoker_instance.data = new_value
-	new_xml = str(root.toxml()).replace('<?xml version="1.0" ?>', '')
-	with open(addon_xml, 'w') as f: f.write(new_xml)
-	set_setting('reuse_language_invoker', new_value)
-	kodi_utils.execute_builtin('ActivateWindow(Home)', True)
-	kodi_utils.update_local_addons()
-	kodi_utils.disable_enable_addon()
-
-def addon_icon_choice(params):
-	import os
-	import requests
-	import shutil
-	import urllib.request
-	from xml.dom.minidom import parse as mdParse
-	large_image_url = 'https://raw.githubusercontent.com/FenlightAnonyMouse/FenlightAnonyMouse.github.io/main/packages/addon_icons/%s'
-	small_image_url = large_image_url % '/minis/%s'
-	set_icon = params.get('set_icon')
-	if set_icon: new_name = set_icon
-	else:
-		try:
-			results = kodi_utils.get_all_addon_icons()
-			all_icons = [{'line1': i['name'], 'icon': large_image_url % i['name']} for i in results if i['type'] == 'file']
-			if not all_icons: kodi_utils.ok_dialog(heading='The Pirate Icon Images', text='Error Fetching Icon Images')
-			all_icons.sort(key=lambda k: k['line1'])
-			kwargs = {'items': json.dumps(all_icons), 'heading': 'Choose New Icon Image'}
-			new_icon = kodi_utils.select_dialog(all_icons, **kwargs)
-			if new_icon == None: return
-			if not kodi_utils.confirm_dialog(text='Set New Icon?'): return
-			new_name = new_icon['line1']
-		except: return kodi_utils.ok_dialog(heading='The Pirate Icon Images', text='Error Fetching Addon Icon Images') 
-	large_image_folder = os.path.join(kodi_utils.addon_path(), 'resources', 'media', 'addon_icons')
-	small_image_folder = os.path.join(large_image_folder, 'minis')
-	for item in [(large_image_folder, large_image_url), (small_image_folder, small_image_url)]:
-		urllib.request.urlretrieve(item[1] % new_name, kodi_utils.translate_path(os.path.join(item[0], new_name)))
-	new_icon_path = 'resources/media/addon_icons/%s' % new_name
-	addon_xml = kodi_utils.translate_path('special://home/addons/plugin.video.pirate/addon.xml')
-	root = mdParse(addon_xml)
-	icon_instance = root.getElementsByTagName('icon')[0].firstChild
-	icon_instance.data = new_icon_path
-	new_xml = str(root.toxml()).replace('<?xml version="1.0" ?>', '')
-	with open(addon_xml, 'w') as f: f.write(new_xml)
-	set_setting('addon_icon_choice', new_icon_path)
-	set_setting('addon_icon_choice_name', new_name)
-	if set_icon: return
-	kodi_utils.execute_builtin('ActivateWindow(Home)', True)
-	kodi_utils.update_local_addons()
-	kodi_utils.disable_enable_addon()
 
 def rescrape_actions_choice(params):
 	set_focus = params.get('set_focus', 0)
@@ -311,32 +247,6 @@ def favorites_manager_choice(params):
 	else: kodi_utils.notification('Error', 3500)
 	if people_favorite and success: return text
 
-def ai_model_order_choice(params):
-	model_descriptions = {'gemini-2.5-flash-lite': ('GEMINI FAST, 20 RPD', 'gemini'), 'llama-3.3-70b-versatile': ('GROQ FAST, 140 RPD', 'groq'),
-							'gemma-3-27b-it': ('GEMMA Fast, MANY RPD', 'gemma'), 'llama-3.1-8b-instant': ('GROQ FAST, MANY RPD', 'groq')}
-	default_order = default_setting_values('ai_model.order')['setting_default'].split(',')
-	current_order = settings.ai_model_order()
-	choices = [{'line1': 'Position %02d' % (count + 1), 'line2': 'Currently [B]%s[/B] (%s)' % (item, model_descriptions[item][0]),
-				'icon': kodi_utils.get_icon(model_descriptions[item][1]), 'current_item': item, 'display_position': count + 1, 'position': count}
-				for count, item in enumerate(current_order)]
-	kwargs = {'items': json.dumps(choices), 'multi_line': 'true', 'heading': 'Choose Sort Order Of AI Models'}
-	choice = kodi_utils.select_dialog(choices, **kwargs)
-	if choice == None: return
-	current_model_id = choice['current_item']
-	position = choice['position']
-	display_position = choice['display_position']
-	choices = [{'line1': item, 'line2': model_descriptions[item][0], 'icon': kodi_utils.get_icon(model_descriptions[item][1]), 'model_id': item}
-				for item in default_order if item != current_model_id]
-	kwargs = {'items': json.dumps(choices), 'multi_line': 'true', 'heading': 'Choose Model for Position %02d' % display_position}
-	choice = kodi_utils.select_dialog(choices, **kwargs)
-	if choice != None:
-		from caches.lists_cache import lists_cache
-		lists_cache.delete_like("ai_similar_%")
-		model_id = choice['model_id']
-		current_order.remove(model_id)
-		current_order.insert(position, model_id)
-		set_setting('ai_model.order', ','.join(current_order))
-	return ai_model_order_choice(params)
 
 def extras_lists_choice(params={}):
 	current_settings = settings.extras_enabled()

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <addon id="plugin.video.tmdb.pirate.helper"
-version="1.0.15"
+version="1.0.18"
 name="The Pirate TMDb Helper"
-provider-name="The Pirate Dylan">
+provider-name="KodiPirate">
 <requires>
   <import addon="xbmc.python" version="3.0.1"/>
   <import addon="script.module.requests" version="2.9.1"/>
@@ -20,13 +20,15 @@ provider-name="The Pirate Dylan">
 <extension point="xbmc.service" library="resources/service.py" />
 <extension point="xbmc.python.module" library="resources/modules"/>
 <extension point="xbmc.addon.metadata">
+        <news>Ignore late playback notifications after Kodi releases the player.</news>
   <reuselanguageinvoker>false</reuselanguageinvoker>
   <summary lang="en_GB">TMDb helper for The Pirate.</summary>
   <description lang="en_GB">TMDb-based helper component for The Pirate, used for metadata, lookups, and related integration.</description>
   <disclaimer lang="en_GB">Data provided by TMDb TVDb MDbList OMDb FanartTV and Trakt. Some of the information is provided by TheTVDB.com.</disclaimer>
   <license>GPL-3.0-or-later</license>
-  <website>https://github.com/ThePirateDylan/thepiratestreaming/tree/main/repo/plugin.video.tmdb.pirate.helper</website>
-  <assets>
+  <website>https://github.com/KodiPirate/thepiratestreaming/tree/main/repo/plugin.video.tmdb.pirate.helper</website>
+  <source>https://github.com/KodiPirate/thepiratestreaming/tree/main/repo/plugin.video.tmdb.pirate.helper</source>
+        <assets>
     <icon>pirate-branding-20261125-icon.png</icon>
   <fanart>pirate-branding-20261125-fanart.jpg</fanart>
         </assets>

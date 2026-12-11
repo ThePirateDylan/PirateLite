@@ -567,7 +567,13 @@ class PlayerMonitor(Player, CommonMonitorFunctions):
 
     def get_playingitem(self):
         # Check that video other than dummy splash video is playing
-        if self.getPlayingFile() and self.getPlayingFile().endswith('dummy.mp4'):
+        # Queued AV callbacks can arrive after Kodi has released the player.
+        try:
+            playing_file = self.getPlayingFile()
+            total_time = self.getTotalTime()
+        except RuntimeError:
+            return
+        if not playing_file or playing_file.endswith('dummy.mp4'):
             self.reset_properties()
             return
 
@@ -590,7 +596,7 @@ class PlayerMonitor(Player, CommonMonitorFunctions):
 
         # Update scrobbler
         self.scrobbler_stop()
-        self.scrobbler = PlayerScrobbler(trakt_api=self.trakt_api, total_time=self.getTotalTime())
+        self.scrobbler = PlayerScrobbler(trakt_api=self.trakt_api, total_time=total_time)
 
         # Clear properties and store the last cleared item
         self.previous_item = self.current_item

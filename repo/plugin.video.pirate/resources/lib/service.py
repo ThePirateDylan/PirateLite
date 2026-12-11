@@ -9,7 +9,6 @@ from caches.settings_cache import get_setting, set_setting, sync_settings
 from modules import kodi_utils
 
 pause_services_prop = 'fenlight.pause_services'
-firstrun_update_prop = 'fenlight.firstrun_update'
 current_skin_prop = 'fenlight.current_skin'
 trakt_service_string = 'TraktMonitor Service Update %s - %s'
 trakt_success_line_dict = {'success': 'Trakt Update Performed', 'no account': '(Unauthorized) Trakt Update Performed'}
@@ -149,27 +148,6 @@ class TraktMonitor:
 		except: pass
 		return kodi_utils.logger('The Pirate', 'TraktMonitor Service Finished')
 
-class UpdateCheck:
-	def run(self):
-		if kodi_utils.get_property(firstrun_update_prop) == 'true': return
-		kodi_utils.logger('The Pirate', 'UpdateCheck Service Starting')
-		from modules.updater import update_check
-		from modules.settings import update_action, update_delay
-		end_pause = time() + update_delay()
-		monitor, player = kodi_utils.kodi_monitor(), kodi_utils.kodi_player()
-		wait_for_abort, is_playing = monitor.waitForAbort, player.isPlayingVideo
-		while not monitor.abortRequested():
-			while time() < end_pause: wait_for_abort(1)
-			while kodi_utils.get_property(pause_services_prop) == 'true' or is_playing(): wait_for_abort(1)
-			update_check(update_action())
-			break
-		kodi_utils.set_property(firstrun_update_prop, 'true')
-		try: del monitor
-		except: pass
-		try: del player
-		except: pass
-		return kodi_utils.logger('The Pirate', 'UpdateCheck Service Finished')
-
 class WidgetRefresher:
 	def run(self):
 		kodi_utils.logger('The Pirate', 'WidgetRefresher Service Starting')
@@ -276,42 +254,6 @@ class AutoStart:
 		if auto_start_fenlight(): kodi_utils.run_addon()
 		return kodi_utils.logger('The Pirate', 'AutoStart Service Finished')
 
-class AddonXMLCheck:
-	def run(self):
-		kodi_utils.logger('The Pirate', 'AddonXMLCheck Service Starting')
-		from xml.dom.minidom import parse as mdParse
-		self.addon_xml = kodi_utils.translate_path('special://home/addons/plugin.video.pirate/addon.xml')
-		self.root = mdParse(self.addon_xml)
-		self.change_list = []
-		self.check_property('reuse_language_invoker', 'reuselanguageinvoker')
-		self.check_property('addon_icon_choice', 'icon')
-		self.change_xml_file()
-		return kodi_utils.logger('The Pirate', 'AddonXMLCheck Service Finished')
-
-	def check_property(self, setting, tag_name):
-		current_addon_setting = get_setting('fenlight.%s' % setting, None)
-		if current_addon_setting is None: return
-		tag_instance = self.root.getElementsByTagName(tag_name)[0].firstChild
-		current_property = tag_instance.data
-		if current_property != current_addon_setting:
-			tag_instance.data = current_addon_setting
-			self.change_list.append(tag_name)
-
-	def change_xml_file(self):
-		if not self.change_list: return
-		if 'icon' in self.change_list: self.reassign_addon_icon()
-		kodi_utils.notification('Refreshing Addon XML. Restarting Addons')
-		new_xml = str(self.root.toxml()).replace('<?xml version="1.0" ?>', '')
-		with open(self.addon_xml, 'w') as f: f.write(new_xml)
-		kodi_utils.logger('The Pirate', 'AddonXMLCheck Service - Change Detected. Restarting Addons')
-		kodi_utils.execute_builtin('ActivateWindow(Home)', True)
-		kodi_utils.update_local_addons()
-		kodi_utils.disable_enable_addon()
-
-	def reassign_addon_icon(self):
-		from indexers.dialogs import addon_icon_choice
-		addon_icon_choice({'set_icon': get_setting('addon_icon_choice_name', 'pirate_icon.png')})
-
 class FenLightMonitor(Monitor):
 	def __init__ (self):
 		Monitor.__init__(self)
@@ -326,11 +268,8 @@ class FenLightMonitor(Monitor):
 		except Exception as e: kodi_utils.logger('SyncSettings', str(e))
 		try: OnUpdateChanges().run()
 		except Exception as e: kodi_utils.logger('OnUpdateChanges', str(e))
-		try: AddonXMLCheck().run()
-		except Exception as e: kodi_utils.logger('AddonXMLCheck', str(e))
 		Thread(target=CustomWindowsPrepare().run).start()
 		Thread(target=TraktMonitor().run).start()
-		Thread(target=UpdateCheck().run).start()
 		Thread(target=WidgetRefresher().run).start()
 		Thread(target=TVGuidePreloader().run).start()
 		try: AutoStart().run()

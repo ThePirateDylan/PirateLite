@@ -396,7 +396,7 @@
         <textcolor>PirateText</textcolor>
 		<focusedcolor>ffffffff</focusedcolor>
         <pulseonselect>false</pulseonselect>
-        <texturefocus border="20" colordiffuse="PirateSelection">dialogs/keyboard/key-nf.png</texturefocus>
+        <texturefocus border="10">pirate-depth/focus.png</texturefocus>
         <texturenofocus colordiffuse="PiratePanel" border="20">dialogs/keyboard/key-nf.png</texturenofocus>
     </include>
 	
@@ -409,7 +409,7 @@
         <textcolor>PirateText</textcolor>
 		<focusedcolor>ffffffff</focusedcolor>
         <pulseonselect>false</pulseonselect>
-        <texturefocus border="20" colordiffuse="PirateSelection">dialogs/keyboard/key-nf.png</texturefocus>
+        <texturefocus border="10">pirate-depth/focus.png</texturefocus>
         <texturenofocus colordiffuse="PiratePanel" border="20">dialogs/keyboard/key-nf.png</texturenofocus>
     </include>
 

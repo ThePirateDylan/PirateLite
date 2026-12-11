@@ -683,7 +683,7 @@
 	
     <expression name="PirateGuideLoading">Window.IsActive(Videos) + !Player.HasMedia + !Control.IsVisible(58) + !String.IsEmpty(Window(Home).Property(fenlight.tvguide_loading)) + String.IsEmpty(Window(Home).Property(fenlight.tvguide_tuning))</expression>
     <variable name="PirateBrowseFocusColor">
-        <value condition="$EXP[IsBingieViewsActive]">PirateEdge</value>
+        <value condition="$EXP[IsBingieViewsActive]">PirateFocusEdge</value>
         <value>$INFO[Skin.String(ViewDetailsBorderFocusColor)]</value>
     </variable>
 </includes>

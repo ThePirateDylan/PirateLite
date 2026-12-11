@@ -1,0 +1,5 @@
+Keyboard autocompletion by Philipp Temminghoff (phil65) and contributors.
+The plugin source headers refer to LICENSE.txt, which contains LGPL v2.1.
+Earlier downstream manifests declared GPL v2 or later. That license text is
+retained in COPYING-GPL-2.0.txt. The runtime autocompletion module is separate.
+Upstream: https://github.com/phil65/plugin.program.autocompletion
